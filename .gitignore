@@ -1,0 +1,7 @@
+research/raw/
+blender/*.blend
+blender/*.blend1
+scripts/audit-out/
+node_modules/
+.DS_Store
+Thumbs.db
