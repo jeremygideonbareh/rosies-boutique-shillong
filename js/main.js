@@ -239,29 +239,42 @@
       .fromTo('.hero .eyebrow', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1 }, .35)
       .fromTo('.nav__row', { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 1 }, .4)
       .fromTo('.dock', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1 }, .55)
+      .fromTo('.hero__foot', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.1 }, .6)
       .fromTo('.hero__pattern', { scale: 1.08, opacity: 0 }, { scale: 1, opacity: .16, duration: 1.8 }, 0);
   }
 
+  var seen = false;
+  try { seen = sessionStorage.getItem('rb_seen') === '1'; sessionStorage.setItem('rb_seen', '1'); } catch (e) {}
+  function finishLoad() {
+    d.classList.add('loaded');
+    if (lenis) lenis.start();
+    startPops();
+    ScrollTrigger.refresh();
+  }
   function runLoader() {
+    if (seen) {
+      // Repeat visit in this session: quick wipe, no deal
+      gsap.set(cards, { opacity: 0 });
+      gsap.timeline({ defaults: { ease: 'rb' } })
+        .to('.loader__bg', { yPercent: -100, duration: .9, ease: 'expo.inOut' }, .05)
+        .add(heroIntro(), .35)
+        .add(finishLoad, .6);
+      return;
+    }
     var tl = gsap.timeline({ defaults: { ease: 'rb' } });
     tl.fromTo('.loader__mark', { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: .85, duration: .8 }, 0)
-      .fromTo(cards[0], { opacity: 0, scale: .5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .75 }, .2)
-      .fromTo(cards.slice(1), { opacity: 0, y: 0 }, { opacity: 1, y: function (i) { return -(i + 1) * 7; }, x: function (i) { return (i + 1) * 1.5; }, duration: .5, stagger: .07 }, .55)
-      .to(cards, { x: function () { return innerWidth * .46; }, y: function () { return innerHeight * .8; }, rotation: function (i) { return 14 + i * 4; }, duration: .8, stagger: .11, ease: 'power2.in' }, '+=.3')
-      .to('.loader__mark', { opacity: 0, duration: .35 }, '<.25')
-      .to('.loader__bg', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=.45')
+      .fromTo(cards[0], { opacity: 0, scale: .5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .65 }, .1)
+      .fromTo(cards.slice(1), { opacity: 0, y: 0 }, { opacity: 1, y: function (i) { return -(i + 1) * 7; }, x: function (i) { return (i + 1) * 1.5; }, duration: .45, stagger: .06 }, .4)
+      .to(cards, { x: function () { return innerWidth * .46; }, y: function () { return innerHeight * .8; }, rotation: function (i) { return 14 + i * 4; }, duration: .7, stagger: .09, ease: 'power2.in' }, '+=.15')
+      .to('.loader__mark', { opacity: 0, duration: .3 }, '<.2')
+      .to('.loader__bg', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '-=.45')
       .add(heroIntro(), '-=.55')
-      .add(function () {
-        d.classList.add('loaded');
-        if (lenis) lenis.start();
-        startPops();
-        ScrollTrigger.refresh();
-      }, '-=.9');
+      .add(finishLoad, '-=.9');
   }
 
   var ready = [document.fonts ? document.fonts.ready : Promise.resolve()];
   cards.forEach(function (c) { var im = $('img', c); if (im && im.decode) ready.push(im.decode().catch(function () {})); });
-  Promise.race([Promise.all(ready), new Promise(function (r) { setTimeout(r, 2200); })]).then(runLoader);
+  Promise.race([Promise.all(ready), new Promise(function (r) { setTimeout(r, 1200); })]).then(runLoader);
 
   /* ------------------------------------------------------------------
      HERO: product pops cycle + scroll parallax
@@ -394,8 +407,8 @@
     gsap.timeline({ scrollTrigger: { trigger: '.deck', start: 'top top', end: 'bottom bottom', scrub: .8, invalidateOnRefresh: true } })
       .fromTo('.deck__t--1', { y: 40, opacity: .2 }, { y: 0, opacity: 1, ease: 'none', duration: .2 }, 0)
       .fromTo('.deck__t--2', { y: -40, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', duration: .25 }, .05)
-      .to(dcards, { x: function (i) { return (i - mid) * spreadX(); }, y: function (i) { return Math.abs(i - mid) * 18; }, rotation: function (i) { return (i - mid) * 5; }, ease: 'power2.inOut', duration: .45, stagger: .02 }, .2)
-      .to($$('.dcard__in'), { rotationY: 180, ease: 'power2.inOut', duration: .3, stagger: .05 }, .62)
+      .to(dcards, { x: function (i) { return (i - mid) * spreadX(); }, y: function (i) { return Math.abs(i - mid) * 18; }, rotation: function (i) { return (i - mid) * 5; }, ease: 'power2.inOut', duration: .45, stagger: .02 }, .08)
+      .to($$('.dcard__in'), { rotationY: 180, ease: 'power2.inOut', duration: .3, stagger: .05 }, .5)
       .to({}, { duration: .1 });
 
     // Notes parallax + giant type drift
@@ -411,7 +424,11 @@
     var rail = $('.rail'), track = $('.rail__track'), railImgs = $$('.piece__img img');
     var LEAD = .18, TAIL = .22;
     var dist = function () { return Math.max(0, track.scrollWidth - railVp.clientWidth); };
-    var sizeRail = function () { rail.style.height = (innerHeight + dist() * 1.25 + innerHeight * (LEAD + TAIL)) + 'px'; };
+    var centers = [];
+    var sizeRail = function () {
+      rail.style.height = (innerHeight + dist() * .8 + innerHeight * (LEAD + TAIL)) + 'px';
+      centers = pieces.map(function (p) { return p.offsetLeft + p.offsetWidth / 2; });
+    };
     sizeRail();
     ScrollTrigger.addEventListener('refreshInit', sizeRail);
     var total = 1 + LEAD + TAIL;
@@ -419,16 +436,27 @@
       scrollTrigger: {
         trigger: rail, start: 'top top', end: 'bottom bottom', scrub: .9, invalidateOnRefresh: true,
         onUpdate: function (self) {
-          var p = gsap.utils.clamp(0, 1, (self.progress * total - LEAD));
-          railSet(p);
-          var vw = innerWidth;
-          railImgs.forEach(function (im) {
-            var r = im.parentNode.getBoundingClientRect();
-            var c = (r.left + r.width / 2) / vw - .5;
-            im.style.translate = (c * -26).toFixed(1) + 'px 0';
-          });
+          railSet(gsap.utils.clamp(0, 1, (self.progress * total - LEAD)));
         }
       }
+    });
+    // Inner parallax from cached geometry (no layout reads per frame)
+    var railPar = function () {
+      var x = gsap.getProperty(track, 'x'), vw = innerWidth;
+      for (var i = 0; i < railImgs.length; i++) {
+        var c = (centers[i] + x) / vw - .5;
+        railImgs[i].style.translate = (c * -26).toFixed(1) + 'px 0';
+      }
+    };
+    var railParST = ScrollTrigger.create({ trigger: rail, start: 'top bottom', end: 'bottom top', onToggle: function (s) { if (s.isActive) gsap.ticker.add(railPar); else gsap.ticker.remove(railPar); } });
+    // Keyboard: bring a focused piece into view
+    pieces.forEach(function (p, i) {
+      $('.piece__card', p).addEventListener('focusin', function () {
+        if (!lenis) return;
+        var prog = gsap.utils.clamp(0, 1, (centers[i] - innerWidth / 2) / Math.max(1, dist()));
+        var y = rail.offsetTop + (LEAD + prog) / total * (rail.offsetHeight - innerHeight);
+        lenis.scrollTo(y, { duration: .8 });
+      });
     });
     railTl.to({}, { duration: LEAD })
       .to(track, { x: function () { return -dist(); }, ease: 'none', duration: 1 })
@@ -460,6 +488,7 @@
     return function () {
       gsap.ticker.remove(bandTick); bandST.kill(); ghostUl.style.transform = '';
       ScrollTrigger.removeEventListener('refreshInit', sizeRail); rail.style.height = '';
+      gsap.ticker.remove(railPar); railParST.kill();
       railImgs.forEach(function (im) { im.style.translate = ''; });
     };
   });
@@ -565,8 +594,32 @@
     if (!sec) return;
     ScrollTrigger.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: function (s) { a.classList.toggle('is-active', s.isActive); } });
   });
-  // Dock CTA hides over the footer CTA zone so it never covers footer links
-  ScrollTrigger.create({ trigger: '.foot', start: 'top 85%', onToggle: function (s) { gsap.to('.dock', { y: s.isActive ? 120 : 0, duration: .6, ease: 'rb' }); } });
+  // Dock hides over the collection cards (their own buttons take over) and the footer
+  var dockHide = { edits: false, foot: false };
+  function syncDock() { gsap.to('.dock', { y: (dockHide.edits || dockHide.foot) ? 140 : 0, duration: .6, ease: 'rb', overwrite: 'auto' }); }
+  ScrollTrigger.create({ trigger: '.edits__stack', start: 'top 70%', end: 'bottom 40%', onToggle: function (s) { dockHide.edits = s.isActive; syncDock(); } });
+  ScrollTrigger.create({ trigger: '.foot', start: 'top 85%', onToggle: function (s) { dockHide.foot = s.isActive; syncDock(); } });
+  // Motion pill (desktop) steps away once the hero is left, like the reference's consent pill
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: '60% top', onLeave: function () { $('.pill').classList.add('is-away'); }, onEnterBack: function () { $('.pill').classList.remove('is-away'); } });
+
+  // Nav turns blush while it sits over a dark card
+  var darkZones = [];
+  darkZones.push({ el: $('.ethos__card') });
+  $$('.edit').forEach(function (c) { if (!c.classList.contains('edit--sage')) darkZones.push({ el: c }); });
+  var navDark = false;
+  function navTick() {
+    var y = 34, on = false;
+    var topMost = null;
+    for (var i = 0; i < darkZones.length; i++) {
+      var r = darkZones[i].el.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y) on = true;
+    }
+    // a light (sage) card stacked above a dark one wins
+    var sage = $('.edit--sage').getBoundingClientRect();
+    if (sage.top <= y && sage.bottom >= y) on = false;
+    if (on !== navDark) { navDark = on; nav.classList.toggle('nav--dark', on); }
+  }
+  ScrollTrigger.create({ trigger: '.ethos', start: 'top 10%', endTrigger: '.edits__stack', end: 'bottom top', onToggle: function (s) { if (s.isActive) gsap.ticker.add(navTick); else { gsap.ticker.remove(navTick); navDark = false; nav.classList.remove('nav--dark'); } } });
 
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 
