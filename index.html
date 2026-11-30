@@ -1,559 +1,646 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#C5D5D0" />
-  <meta name="description" content="Rosie’s Boutique Shillong: curated Korean tailoring, winter coats, dresses, handbags, and footwear in Rynjah, Shillong. Order directly on WhatsApp." />
-  <title>Rosie’s Boutique Shillong | Curated Atelier &amp; Lookbook</title>
-  <link rel="preload" href="assets/3d/atelier-ensemble.glb" as="fetch" crossorigin />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rosie’s Boutique Shillong | Curated Korean tweed, knits &amp; winter coats in Rynjah</title>
+  <meta name="description" content="Rosie’s Boutique, Rynjah, Shillong: curated Korean-style tweed jackets, knitwear, winter coats and full looks. Order on WhatsApp +91 70019 57639 or visit opposite Mawrie Complex." />
+  <meta name="theme-color" content="#F7E4E8" />
+  <meta property="og:title" content="Rosie’s Boutique Shillong" />
+  <meta property="og:description" content="Chic, timeless pieces on the rail in Rynjah, Shillong." />
+  <meta property="og:image" content="assets/img/look-36.webp" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2333503F'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' text-anchor='middle' fill='%23F7E4E8'%3ERB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/three.module.js",
-        "three/addons/": "./vendor/three/examples/jsm/"
-      }
-    }
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try { if (localStorage.getItem('rb-motion') === 'off') d.classList.add('reduced'); } catch (e) {}
+      if (window.matchMedia && matchMedia('(pointer: coarse)').matches) d.classList.add('touch');
+      // Loader failsafe: never leave the page covered if scripts fail.
+      setTimeout(function () { d.classList.add('loaded'); }, 7000);
+    })();
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- 0. PRELOADER (<= 1.4s, silk-fold diagonal clip exit) -->
-  <div id="preloader" class="preloader" aria-hidden="true">
-    <div class="preloader__inner">
-      <svg class="preloader__monogram" viewBox="0 0 180 120" width="144" height="96" fill="none" aria-hidden="true">
-        <path class="mono-stroke" d="M32 96V24h28c14 0 23 7 23 19 0 11-7 18-19 20l22 33M32 63h27" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <path class="mono-stroke mono-stroke--b" d="M104 96V24h27c13 0 21 6 21 16 0 8-5 14-14 16 11 2 18 9 18 19 0 13-10 21-24 21h-28ZM104 58h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <text class="mono-fill" x="90" y="114" text-anchor="middle" font-family="'Jost', sans-serif" font-size="9" letter-spacing="3.5" fill="currentColor">SHILLONG</text>
-      </svg>
-      <div class="preloader__swatches" aria-hidden="true">
-        <span class="swatch-chip swatch-chip--wine"></span>
-        <span class="swatch-chip swatch-chip--pearl"></span>
-        <span class="swatch-chip swatch-chip--blush"></span>
-      </div>
+  <!-- ============ LOADER: card deck deals out, wine panel wipes up ============ -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__bg"></div>
+    <div class="loader__deck">
+      <div class="lcard"><img src="assets/products/p-10.webp" alt="" /><span>Korean Tweed</span></div>
+      <div class="lcard"><img src="assets/products/p-30.webp" alt="" /><span>Knitwear</span></div>
+      <div class="lcard"><img src="assets/products/p-24.webp" alt="" /><span>Outerwear</span></div>
+      <div class="lcard"><img src="assets/products/p-06.webp" alt="" /><span>New In</span></div>
+      <div class="lcard"><img src="assets/products/p-03.webp" alt="" /><span>Rosie’s</span></div>
     </div>
-  </div>
-  <script>
-    (function () {
-      var el = document.getElementById('preloader');
-      var done = false;
-      var t0 = performance.now();
-      window.__dismissPreloader = function () {
-        if (done || !el) return;
-        done = true;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          el.classList.add('is-gone');
-          return;
-        }
-        var wait = Math.max(0, 180 - (performance.now() - t0));
-        setTimeout(function () {
-          el.classList.add('is-exit');
-          setTimeout(function () { el.classList.add('is-gone'); }, 420);
-        }, wait);
-      };
-      setTimeout(window.__dismissPreloader, 420);
-    })();
-  </script>
-
-  <!-- COMPLEMENTARY HERO BACKDROP (z: 0 behind WebGL canvas z: 3) -->
-  <div id="hero-backdrop" class="hero-backdrop" aria-hidden="true"></div>
-
-  <!-- FIXED FULL-VIEWPORT WEBGL STAGE (z: 3) -->
-  <div id="webgl-stage" class="webgl-stage" aria-hidden="true">
-    <canvas id="atelier-canvas"></canvas>
+    <div class="loader__mark" translate="no">ROSIE’S</div>
   </div>
 
-  <!-- FIXED STORY HUD OVERLAY FOR BEATS 2–4 (z: 4) -->
-  <div id="story-hud" class="story-hud" aria-hidden="true">
-    <!-- Beat 2: The Fitting / Reveal -->
-    <div class="hud-beat hud-beat--reveal" data-hud="reveal">
-      <div class="hud-header">
-        <h2 class="hud-title">Tailored to <em>move</em></h2>
-        <p class="hud-sub">Cropped Korean bouclé parted over pleated bordeaux silk.</p>
-      </div>
-      <div class="orbit-badges" id="orbit-badges">
-        <span class="orbit-badge" data-orbit="0">Curated drops</span>
-        <span class="orbit-badge" data-orbit="1">Rynjah, Shillong</span>
-        <span class="orbit-badge" data-orbit="2">Boutique fit</span>
-        <span class="orbit-badge" data-orbit="3">WhatsApp order</span>
-      </div>
-    </div>
-
-    <!-- Beat 3: The Atelier Plate / 6-Step Craft Breakdown -->
-    <div class="hud-beat hud-beat--plate" data-hud="plate">
-      <svg id="leader-svg" class="leader-svg" width="100%" height="100%" aria-hidden="true">
-        <line id="leader-halo" class="leader-halo" x1="0" y1="0" x2="0" y2="0" />
-        <line id="leader-dash" class="leader-dash" x1="0" y1="0" x2="0" y2="0" />
-        <circle id="leader-dot-ring" class="leader-dot-ring" cx="0" cy="0" r="6" />
-        <circle id="leader-dot" class="leader-dot" cx="0" cy="0" r="3" />
-      </svg>
-      <div id="plate-chip" class="plate-chip">
-        <span class="plate-chip__num" id="plate-chip-num">01</span>
-        <span class="plate-chip__label" id="plate-chip-label">Draped Bodice</span>
-      </div>
-      <article id="plate-card" class="plate-card">
-        <div class="plate-card__meta">
-          <span class="plate-card__step" id="plate-step">01 / 06</span>
-          <div class="plate-card__dots" id="plate-dots" aria-hidden="true">
-            <span class="is-active"></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-        <h3 class="plate-card__title" id="plate-title">Draped Bodice</h3>
-        <p class="plate-card__copy" id="plate-copy">Sculpted sweetheart cut with lustrous pearl placket buttons tailored for crisp hill evenings.</p>
-      </article>
-    </div>
-
-    <!-- Beat 4: Packed for You -->
-    <div class="hud-beat hud-beat--box" data-hud="box">
-      <div class="hud-header hud-header--box">
-        <h2 class="hud-title">Packed for <em>you</em></h2>
-        <p class="hud-sub">Wrapped in tissue inside our keepsake box, ready for Rynjah pick-up or Shillong delivery.</p>
-      </div>
-    </div>
-
-    <!-- Subtle Vertical Story Rail (Desktop only, traces Beat 1..4 scroll path cleanly) -->
-    <aside class="story-rail" id="story-rail" aria-hidden="true">
-      <div class="story-rail__track"><div class="story-rail__fill" id="story-rail-fill"></div></div>
-      <span class="story-rail__label" id="story-rail-label">01 · Unveil</span>
-    </aside>
-  </div>
-
-  <!-- SITE NAVIGATION (z: 20, clean 64px, no duplicate Order pill on Hero) -->
-  <header class="site-header" id="site-header">
-    <div class="site-header__inner">
-      <a class="brand-mark" href="#hero" translate="no" aria-label="Rosie's Boutique Shillong home">
-        <span class="brand-mark__mono" aria-hidden="true">RB</span>
-        <span class="brand-mark__text">Rosie’s Boutique</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#collection">Lookbook</a>
-        <a href="#custom">Customizer</a>
-        <a href="#reels">Reels</a>
-        <a href="#visit">Visit Rynjah</a>
-      </nav>
-      <button type="button" class="tray-trigger" id="header-tray-btn" aria-label="Open enquiry bag" aria-controls="tray" aria-expanded="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <path d="M6 8h12l-1 12H7L6 8Z" stroke-linejoin="round" />
-          <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round" />
-        </svg>
-        <span class="tray-trigger__label">Bag</span>
-        <span class="tray-trigger__count" id="header-bag-count">0</span>
+  <!-- ============ HEADER ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__blur" aria-hidden="true"></div>
+    <nav class="nav__row" aria-label="Main">
+      <ul class="nav__links nav__links--l">
+        <li><a href="#shop" data-link>Shop</a></li>
+        <li><a href="#edits" data-link>Collections</a></li>
+        <li><a href="#looks" data-link>Lookbook</a></li>
+      </ul>
+      <a class="nav__logo" href="#top" aria-label="Rosie’s Boutique, back to top" translate="no">ROSIE’S</a>
+      <ul class="nav__links nav__links--r">
+        <li><a href="#motion" data-link>In Motion</a></li>
+        <li><a href="#faq" data-link>FAQ</a></li>
+        <li><a href="#visit" data-link>Find the shop</a></li>
+      </ul>
+      <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span></span><span></span>
       </button>
+    </nav>
+    <div class="menu" id="menu" hidden>
+      <ul class="menu__links">
+        <li><a href="#top">Home</a></li>
+        <li><a href="#shop">Shop the rail</a></li>
+        <li><a href="#edits">Collections</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#looks">Lookbook</a></li>
+        <li><a href="#motion">In motion</a></li>
+        <li><a href="#visit">Find the shop <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <div class="menu__meta">
+        <div>
+          <p class="label">Socials</p>
+          <a href="https://www.instagram.com/rosiesboutique_shillong/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://wa.me/917001957639" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <div>
+          <p class="label">Boutique</p>
+          <p>Above Shemphang Tent House, opp. Mawrie Complex, Rynjah, Shillong 793006</p>
+          <a href="tel:+917001957639">+91 70019 57639</a>
+        </div>
+      </div>
     </div>
   </header>
 
+  <!-- Floating bar: motion pill (in the reference's cookie-pill slot) + primary CTA -->
+  <div class="dock">
+    <div class="pill" role="group" aria-label="Motion preference">
+      <span class="pill__txt">Motion</span>
+      <button class="pill__btn" type="button" data-motion="off" aria-label="Turn motion off">Off</button>
+      <button class="pill__btn pill__btn--on" type="button" data-motion="on" aria-label="Turn motion on">On</button>
+    </div>
+    <a class="btn btn--pine dock__cta" href="https://wa.me/917001957639?text=Hi%20Rosie%E2%80%99s%20Boutique!%20I%E2%80%99d%20like%20to%20ask%20about%20a%20piece." target="_blank" rel="noopener">
+      <span class="btn__dot"></span><span class="btn__txt" data-hover="Order on WhatsApp">Order on WhatsApp</span><span class="btn__dot"></span>
+    </a>
+  </div>
+
   <main id="main">
-    <!-- BEAT 1: EDITORIAL HERO (100svh, minimal zero-clutter copy, 3D dominant on RIGHT) -->
-    <section id="hero" class="hero" aria-label="Rosie's Boutique Shillong introduction">
+    <!-- ============ 1. HERO ============ -->
+    <section class="hero" id="top" aria-label="Rosie’s Boutique Shillong">
+      <div class="hero__pattern" aria-hidden="true"></div>
       <div class="hero__inner">
-        <div class="hero__copy" id="hero-copy">
-          <h1 class="hero__title" translate="no">Rosie’s <em>Boutique</em></h1>
-          <p class="hero__lead">Curated Korean tailoring and winter layers in Shillong.</p>
+        <div class="hero__head">
+        <div class="hero__pops" aria-hidden="true">
+          <img class="pop" src="assets/products/p-10.webp" alt="" />
+          <img class="pop" src="assets/products/p-30.webp" alt="" />
+          <img class="pop" src="assets/products/p-06.webp" alt="" />
+          <img class="pop" src="assets/products/p-24.webp" alt="" />
+          <img class="pop" src="assets/products/p-03.webp" alt="" />
         </div>
-        <div class="hero__actions" id="hero-actions">
-          <a class="btn btn--primary" id="hero-wa-btn" href="https://wa.me/917001957639?text=Hi%20Rosie%E2%80%99s%20Boutique%20Shillong%2C%20I%E2%80%99d%20like%20to%20enquire%20about%20your%20latest%20pieces." target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>
-          <a class="btn btn--secondary" href="#collection">View Lookbook</a>
-        </div>
-        <div class="hero__scroll-cue" id="hero-scroll-cue" aria-hidden="true">
-          <span>Scroll to explore</span>
-          <span class="hero__scroll-line"></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- BEATS 2–4: UNIFIED ZERO-GAP STICKY STORY RUNWAY -->
-    <section id="story" class="story-runway" aria-label="Atelier garment anatomy">
-      <!-- Accessible reduced-motion / screen-reader fallback -->
-      <div class="story-fallback">
-        <div class="story-fallback__item">
-          <h2>Tailored to <em>move</em></h2>
-          <p>Cropped Korean bouclé parted over pleated bordeaux silk, cinched with a blush satin waist ribbon and paired with a structured leather handbag.</p>
-        </div>
-        <ol class="story-fallback__plates">
-          <li><strong>Draped Bodice:</strong> Sculpted sweetheart cut with lustrous pearl placket buttons.</li>
-          <li><strong>Pleated Skirt:</strong> Flowing A-line silk drapery calibrated for movement.</li>
-          <li><strong>Satin Waist Sash:</strong> Blush double-loop bow with softly sweeping tails.</li>
-          <li><strong>Structured Mini Bag:</strong> Espresso leather silhouette with brushed brass clasp.</li>
-          <li><strong>Pearl &amp; Brass Hardware:</strong> Camellia lapel brooch and teardrop collar pendant.</li>
-          <li><strong>Rosie’s Swing Tag:</strong> Cotton atelier hangtag sealed for Rynjah pick-up or delivery.</li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- SECTION 5: BRAND STATEMENT (Rises cleanly over Beat 4 handoff) -->
-    <section id="statement" class="statement" aria-labelledby="statement-heading">
-      <div class="container">
-        <p class="statement__text" id="statement-heading" data-scrub-words>
-          Every week in Rynjah, we unpack small-batch Korean tweed jackets, plush winter coats, pleated skirts, and leather boots chosen for how Shillong actually dresses: layered, crisp, and effortlessly timeless.
+        <p class="eyebrow eyebrow--flourish">
+          <svg class="flourish" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 6c8-6 14 6 22 0s14-6 20 0M44 6l6-4M44 6l6 4M50 2l8 4-8 4"/></svg>
+          <span>Boutique · Rynjah, Shillong</span>
+          <svg class="flourish flourish--r" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 6c8-6 14 6 22 0s14-6 20 0M44 6l6-4M44 6l6 4M50 2l8 4-8 4"/></svg>
         </p>
-        <div class="statement__pills" aria-label="Boutique categories">
-          <button type="button" class="cat-pill" data-jump-cat="Korean Tweed">Korean Tweed</button>
-          <button type="button" class="cat-pill" data-jump-cat="Outerwear">Winter Coats</button>
-          <button type="button" class="cat-pill" data-jump-cat="Skirts & Knits">Skirts &amp; Knits</button>
-          <button type="button" class="cat-pill" data-jump-cat="Winter Street">Shearling &amp; Parkas</button>
-          <button type="button" class="cat-pill" data-jump-cat="Footwear & Bags">Boots &amp; Bags</button>
+        </div>
+        <h1 class="hero__word" aria-label="Rosie’s" translate="no">
+          <span class="hw" aria-hidden="true"><span>R</span></span><span class="hw" aria-hidden="true"><span>O</span></span><span class="hw" aria-hidden="true"><span>S</span></span><span class="hw" aria-hidden="true"><span>I</span></span><span class="hw" aria-hidden="true"><span>E</span></span><span class="hw hw--ap" aria-hidden="true"><span>’</span></span><span class="hw" aria-hidden="true"><span>S</span></span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- ============ 2. ETHOS CARD ============ -->
+    <section class="ethos" id="story" aria-labelledby="ethos-title">
+      <div class="ethos__card">
+        <figure class="ethos__img ethos__img--1"><img src="assets/img/look-36.webp" alt="Crimson tweed jacket and matching skirt set" loading="lazy" /></figure>
+        <figure class="ethos__img ethos__img--2"><img src="assets/img/look-12.webp" alt="Olive belted maxi coat" loading="lazy" /></figure>
+        <figure class="ethos__img ethos__img--3"><img src="assets/img/look-14.webp" alt="Black tweed jacket with a long skirt" loading="lazy" /></figure>
+        <figure class="ethos__img ethos__img--4"><img src="assets/img/look-37.webp" alt="Burgundy belted coat dress" loading="lazy" /></figure>
+        <div class="ethos__copy">
+          <p class="eyebrow eyebrow--flourish eyebrow--light">
+            <svg class="flourish" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 6c8-6 14 6 22 0s14-6 20 0M44 6l6-4M44 6l6 4M50 2l8 4-8 4"/></svg>
+            <span>Our boutique</span>
+            <svg class="flourish flourish--r" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 6c8-6 14 6 22 0s14-6 20 0M44 6l6-4M44 6l6 4M50 2l8 4-8 4"/></svg>
+          </p>
+          <h2 class="ethos__title" id="ethos-title" data-words>Rosie’s brings chic, timeless pieces to Rynjah, picked rail by rail for the way Shillong dresses</h2>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 6: REAL INSTAGRAM LOOKBOOK (36+ Real Photos, Pinned Horizontal Signature + Filterable Archive) -->
-    <section id="collection" class="collection" aria-labelledby="collection-title">
-      <div class="container collection__head">
-        <div>
-          <span class="kicker">From @rosiesboutique_shillong</span>
-          <h2 id="collection-title" class="section-title">The Showroom <em>Lookbook</em></h2>
+    <!-- ============ 3. VALUES WHEEL ============ -->
+    <section class="values" id="values" aria-labelledby="values-label">
+      <div class="values__stage">
+        <p class="values__label label" id="values-label">What we’re known for</p>
+        <ol class="values__list">
+          <li class="values__item is-active">Curated</li>
+          <li class="values__item">Timeless</li>
+          <li class="values__item">Tailored</li>
+          <li class="values__item">Layered</li>
+          <li class="values__item">Personal</li>
+        </ol>
+        <div class="values__desc label">
+          <p class="is-active">Every piece is picked for the rail, not bulk-filled</p>
+          <p>Tweed, wool and knits that outlast a season</p>
+          <p>Cropped jackets and sets with a Korean-boutique cut</p>
+          <p>Coats and cardigans made for hill-station cold</p>
+          <p>Ask on WhatsApp and we help you style it</p>
         </div>
-        <p class="section-intro">Every photograph below is from our Rynjah racks. Tap <strong>+</strong> on any piece to add it to your WhatsApp enquiry bag.</p>
-      </div>
-
-      <!-- Horizontal Pinned Signature Runway (Desktop pinned / Mobile native touch snap) -->
-      <div class="lookbook-rail-wrap" id="lookbook-rail-wrap">
-        <div class="lookbook-rail-head container">
-          <span class="rail-label">Signature Edit · 12 Pieces</span>
-          <div class="rail-controls">
-            <button type="button" class="icon-btn" id="rail-prev" aria-label="Scroll lookbook left">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button type="button" class="icon-btn" id="rail-next" aria-label="Scroll lookbook right">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="lookbook-track" id="lookbook-rail" tabindex="0" aria-label="Signature lookbook carousel"></div>
-      </div>
-
-      <!-- Full Showroom Archive (26 additional real IG photos with working category filters) -->
-      <div class="container archive-block">
-        <div class="archive-bar">
-          <h3 class="archive-title">Full Showroom Rack</h3>
-          <div class="filter-row" id="lookbook-filters" role="group" aria-label="Filter lookbook by category">
-            <button type="button" class="filter-chip is-active" aria-pressed="true" data-filter="All">All Pieces</button>
-            <button type="button" class="filter-chip" aria-pressed="false" data-filter="Korean Tweed">Korean Tweed</button>
-            <button type="button" class="filter-chip" aria-pressed="false" data-filter="Outerwear">Outerwear</button>
-            <button type="button" class="filter-chip" aria-pressed="false" data-filter="Skirts & Knits">Skirts &amp; Knits</button>
-            <button type="button" class="filter-chip" aria-pressed="false" data-filter="Winter Street">Winter Street</button>
-            <button type="button" class="filter-chip" aria-pressed="false" data-filter="Footwear & Bags">Boots &amp; Bags</button>
-          </div>
-        </div>
-        <div class="archive-grid" id="lookbook-grid"></div>
-      </div>
-    </section>
-
-    <!-- SECTION 7: LIVE 3D STYLE CUSTOMIZER (Opaque sticky mobile stage, 0px drift, 0px handoff to #occasions) -->
-    <section id="custom" class="custom" aria-labelledby="custom-title">
-      <div class="custom__layout">
-        <div class="custom__stage-col" id="custom-stage-col">
-          <div class="custom__stage-slot" id="custom-stage-slot" aria-label="Interactive 3D styling preview">
-            <span class="custom__badge">Live 3D Preview</span>
-            <span class="custom__rotate-hint">Drag or tap options</span>
-          </div>
-        </div>
-
-        <div class="custom__controls">
-          <div class="custom__head">
-            <span class="kicker">Atelier Styling</span>
-            <h2 id="custom-title" class="section-title">Compose Your <em>Look</em></h2>
-            <p class="section-intro">Preview colorways, outer silhouettes, and bag pairings live in 3D before messaging our Rynjah team.</p>
-          </div>
-
-          <fieldset class="ctrl-group">
-            <legend class="ctrl-label">Fabric Colorway <span class="ctrl-value" id="val-color">Bordeaux Silk</span></legend>
-            <div class="swatch-row" id="ctrl-colors">
-              <button type="button" class="color-swatch is-active" data-color="#69172E" data-sash="#D89AA9" data-name="Bordeaux Silk" aria-label="Bordeaux Silk" aria-pressed="true"><span style="--sw:#69172E"></span></button>
-              <button type="button" class="color-swatch" data-color="#121015" data-sash="#C8A35A" data-name="Midnight Noir" aria-label="Midnight Noir" aria-pressed="false"><span style="--sw:#121015"></span></button>
-              <button type="button" class="color-swatch" data-color="#1E4A3E" data-sash="#DFC4A6" data-name="Pine Emerald" aria-label="Pine Emerald" aria-pressed="false"><span style="--sw:#1E4A3E"></span></button>
-              <button type="button" class="color-swatch" data-color="#B05B71" data-sash="#F2DCE2" data-name="Dusty Rose" aria-label="Dusty Rose" aria-pressed="false"><span style="--sw:#B05B71"></span></button>
-              <button type="button" class="color-swatch" data-color="#C6A98D" data-sash="#69172E" data-name="Champagne Camel" aria-label="Champagne Camel" aria-pressed="false"><span style="--sw:#C6A98D"></span></button>
-            </div>
-          </fieldset>
-
-          <fieldset class="ctrl-group">
-            <legend class="ctrl-label">Styling Silhouette <span class="ctrl-value" id="val-silhouette">Cropped Tweed &amp; Midi</span></legend>
-            <div class="choice-row" id="ctrl-silhouettes">
-              <button type="button" class="choice-pill is-active" data-silhouette="cropped" data-label="Cropped Tweed & Midi" aria-pressed="true">Cropped Tweed &amp; Midi</button>
-              <button type="button" class="choice-pill" data-silhouette="gown" data-label="Pleated Evening Gown" aria-pressed="false">Pleated Evening Gown</button>
-              <button type="button" class="choice-pill" data-silhouette="coat" data-label="Longline Camel Coat" aria-pressed="false">Longline Camel Coat</button>
-            </div>
-          </fieldset>
-
-          <fieldset class="ctrl-group">
-            <legend class="ctrl-label">Handbag Pairing <span class="ctrl-value" id="val-bag">Structured Mini Bag</span></legend>
-            <div class="choice-row" id="ctrl-bags">
-              <button type="button" class="choice-pill is-active" data-bag="mini" data-label="Structured Mini Bag" aria-pressed="true">Structured Mini Bag</button>
-              <button type="button" class="choice-pill" data-bag="clutch" data-label="Quilted Evening Clutch" aria-pressed="false">Quilted Evening Clutch</button>
-            </div>
-          </fieldset>
-
-          <fieldset class="ctrl-group">
-            <legend class="ctrl-label">Size <span class="ctrl-value" id="val-size">M</span></legend>
-            <div class="size-row" id="ctrl-sizes">
-              <button type="button" class="size-pill" data-size="XS" aria-pressed="false">XS</button>
-              <button type="button" class="size-pill" data-size="S" aria-pressed="false">S</button>
-              <button type="button" class="size-pill is-active" data-size="M" aria-pressed="true">M</button>
-              <button type="button" class="size-pill" data-size="L" aria-pressed="false">L</button>
-              <button type="button" class="size-pill" data-size="Custom Fit" aria-pressed="false">Custom</button>
-            </div>
-          </fieldset>
-
-          <div class="custom__summary">
-            <p class="custom__summary-line" id="custom-summary-line">Bordeaux Silk · Cropped Tweed &amp; Midi · Structured Mini Bag · Size M</p>
-            <button type="button" class="btn btn--primary btn--full" id="add-custom-btn">+ Add Custom Look to Enquiry</button>
-          </div>
+        <div class="values__art" aria-hidden="true">
+          <div class="vart vart--tl"><img src="assets/products/p-10.webp" alt="" /><img src="assets/products/p-09.webp" alt="" /><img src="assets/products/p-02.webp" alt="" /><img src="assets/products/p-24.webp" alt="" /><img src="assets/products/p-29.webp" alt="" /></div>
+          <div class="vart vart--tr"><img src="assets/products/p-06.webp" alt="" /><img src="assets/products/p-07.webp" alt="" /><img src="assets/products/p-05.webp" alt="" /><img src="assets/products/p-23.webp" alt="" /><img src="assets/products/p-32.webp" alt="" /></div>
+          <div class="vart vart--bl"><img src="assets/products/p-30.webp" alt="" /><img src="assets/products/p-38.webp" alt="" /><img src="assets/products/p-28.webp" alt="" /><img src="assets/products/p-03.webp" alt="" /><img src="assets/products/p-31.webp" alt="" /></div>
+          <div class="vart vart--br"><img src="assets/products/p-17.webp" alt="" /><img src="assets/products/p-26.webp" alt="" /><img src="assets/products/p-21.webp" alt="" /><img src="assets/products/p-11.webp" alt="" /><img src="assets/products/p-20.webp" alt="" /></div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 8: OCCASIONS EDIT -->
-    <section id="occasions" class="occasions" aria-labelledby="occasions-title">
-      <div class="container">
-        <div class="occasions__head">
-          <h2 id="occasions-title" class="section-title">Dressed for <em>Shillong</em></h2>
-          <p class="section-intro">Four real ways our regulars style Rosie’s Boutique pieces from misty mornings to evening dinners.</p>
-        </div>
-        <div class="occasions__grid">
-          <article class="occasion-card occasion-card--wide">
-            <img src="assets/img/look-01.webp" width="640" height="640" loading="lazy" alt="Korean cropped bouclé jacket with pearl necklace and camellia brooch" />
-            <div class="occasion-card__body">
-              <h3>Sunday Brunch &amp; Church</h3>
-              <p>Collarless ivory tweed, pearl accents, and tailored mini skirts.</p>
-              <button type="button" class="link-btn" data-quick-add="Sunday Brunch Edit (Korean Tweed + Skirt)">Add edit to enquiry</button>
-            </div>
-          </article>
-          <article class="occasion-card">
-            <img src="assets/img/look-03.webp" width="640" height="640" loading="lazy" alt="Crimson plush fur-trimmed winter capelet shawl" />
-            <div class="occasion-card__body">
-              <h3>Evening Dinners</h3>
-              <p>Rich crimson capelets and belted coat dresses that layer over knits.</p>
-              <button type="button" class="link-btn" data-quick-add="Evening Dinner Edit (Crimson Capelet)">Add edit to enquiry</button>
-            </div>
-          </article>
-          <article class="occasion-card">
-            <img src="assets/img/look-13.webp" width="640" height="640" loading="lazy" alt="Tailored winter overcoat paired with turtleneck and leather ankle boots" />
-            <div class="occasion-card__body">
-              <h3>Hill-Station Cold</h3>
-              <p>Structured trenches, shearling parkas, and suede ankle boots.</p>
-              <button type="button" class="link-btn" data-quick-add="Winter Layers Edit (Overcoat & Boots)">Add edit to enquiry</button>
-            </div>
-          </article>
-          <article class="occasion-card occasion-card--wide">
-            <img src="assets/img/look-04.webp" width="640" height="640" loading="lazy" alt="Grey textured tweed jacket and matching midi skirt with structured mini handbag" />
-            <div class="occasion-card__body">
-              <h3>Work &amp; Gallery Days</h3>
-              <p>Monochrome bouclé co-ords paired with structured mini totes.</p>
-              <button type="button" class="link-btn" data-quick-add="Gallery Co-Ord Edit (Tweed Set + Mini Bag)">Add edit to enquiry</button>
-            </div>
-          </article>
-        </div>
+    <!-- ============ 4. GIANT MARQUEE ============ -->
+    <div class="bigmarq" aria-hidden="true">
+      <div class="bigmarq__track">
+        <span>New on the rail at Rosie’s&nbsp;·&nbsp;</span><span>New on the rail at Rosie’s&nbsp;·&nbsp;</span><span>New on the rail at Rosie’s&nbsp;·&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- ============ 5. EDIT CARDS (stacked) + TAROT FAN ============ -->
+    <section class="edits" id="edits" aria-label="Collections">
+      <div class="edits__stack">
+      <article class="edit edit--pine" id="edit-tweed">
+        <header class="edit__top"><span class="label">The edit</span><span class="label" translate="no">Rosie’s</span></header>
+        <p class="edit__tags">Bouclé · Pearl buttons · Camellia brooch · Cropped</p>
+        <h3 class="edit__name"><span class="edit__a">Korean</span> <span class="edit__b">Tweed</span></h3>
+        <img class="edit__cut" src="assets/products/p-10.webp" alt="Ruby tweed jacket with pearl buttons and a camellia brooch" loading="lazy" />
+        <p class="edit__body">Cropped bouclé jackets with gold and pearl buttons, in ivory, ruby, silver and black. Wear them with a pleated mini or a long skirt.</p>
+        <blockquote class="edit__quote">“Wear it over a turtleneck now, over a slip dress in spring.”</blockquote>
+        <a class="btn btn--ghost edit__btn" href="https://wa.me/917001957639?text=Hi!%20I%E2%80%99d%20like%20to%20see%20the%20Korean%20tweed%20jackets." target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt" data-hover="Ask about tweed">Ask about tweed</span><span class="btn__dot"></span></a>
+      </article>
+      <article class="edit edit--rose" id="edit-knits">
+        <header class="edit__top"><span class="label">The edit</span><span class="label" translate="no">Rosie’s</span></header>
+        <p class="edit__tags">Pearl cardigans · Cable knit · Pastels · Soft wool</p>
+        <h3 class="edit__name"><span class="edit__a">Soft</span> <span class="edit__b">Knits</span></h3>
+        <img class="edit__cut" src="assets/products/p-30.webp" alt="Blush cardigan with pearl buttons" loading="lazy" />
+        <p class="edit__body">Button cardigans and pullovers in blush, butter, lilac, lime and scarlet, for layering under a coat on a misty Shillong morning.</p>
+        <blockquote class="edit__quote">“The easiest way to add colour to a winter wardrobe.”</blockquote>
+        <a class="btn btn--ghost edit__btn" href="https://wa.me/917001957639?text=Hi!%20I%E2%80%99d%20like%20to%20see%20the%20knitwear." target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt" data-hover="Ask about knits">Ask about knits</span><span class="btn__dot"></span></a>
+      </article>
+      <article class="edit edit--wine" id="edit-outer">
+        <header class="edit__top"><span class="label">The edit</span><span class="label" translate="no">Rosie’s</span></header>
+        <p class="edit__tags">Shearling · Suede · Faux fur · Belted</p>
+        <h3 class="edit__name"><span class="edit__a">Winter</span> <span class="edit__b">Jackets</span></h3>
+        <img class="edit__cut" src="assets/products/p-24.webp" alt="Camel moto jacket with a shearling collar" loading="lazy" />
+        <p class="edit__body">Shearling-collar moto jackets, belted suede and cocoa zip jackets: warm enough for December in the hills, sharp enough for town.</p>
+        <blockquote class="edit__quote">“One good jacket and the whole season sorts itself out.”</blockquote>
+        <a class="btn btn--ghost edit__btn" href="https://wa.me/917001957639?text=Hi!%20I%E2%80%99d%20like%20to%20see%20the%20winter%20jackets." target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt" data-hover="Ask about jackets">Ask about jackets</span><span class="btn__dot"></span></a>
+      </article>
+      <article class="edit edit--sage" id="edit-looks">
+        <header class="edit__top"><span class="label">The edit</span><span class="label" translate="no">Rosie’s</span></header>
+        <p class="edit__tags">Coats · Capelets · Sets · Occasion</p>
+        <h3 class="edit__name"><span class="edit__a">Full</span> <span class="edit__b">Looks</span></h3>
+        <img class="edit__cut" src="assets/products/p-03.webp" alt="Crimson capelet with faux-fur trim" loading="lazy" />
+        <p class="edit__body">Capelets, longline coats and matching tweed sets for church, dinners and weddings. Tell us the occasion and we’ll put the look together.</p>
+        <blockquote class="edit__quote">“Send us the occasion, we’ll send you the outfit.”</blockquote>
+        <a class="btn btn--ghost edit__btn" href="https://wa.me/917001957639?text=Hi!%20Can%20you%20help%20me%20put%20together%20a%20look%3F" target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt" data-hover="Style me">Style me</span><span class="btn__dot"></span></a>
+      </article>
+      </div>
+
+      <div class="fan" aria-label="Jump to an edit">
+        <a class="tarot" href="#edit-tweed" style="--r:-7deg;--y:24px"><span class="tarot__no">I</span><span class="tarot__tag">The edit</span><img src="assets/products/p-09.webp" alt="" loading="lazy" /><span class="tarot__name">Korean Tweed</span><span class="tarot__sub">Jackets · Sets</span></a>
+        <a class="tarot" href="#edit-knits" style="--r:-2.5deg;--y:4px"><span class="tarot__no">II</span><span class="tarot__tag">The edit</span><img src="assets/products/p-28.webp" alt="" loading="lazy" /><span class="tarot__name">Soft Knits</span><span class="tarot__sub">Cardigans · Pullovers</span></a>
+        <a class="tarot" href="#edit-outer" style="--r:2.5deg;--y:4px"><span class="tarot__no">III</span><span class="tarot__tag">The edit</span><img src="assets/products/p-17.webp" alt="" loading="lazy" /><span class="tarot__name">Winter Jackets</span><span class="tarot__sub">Suede · Shearling</span></a>
+        <a class="tarot" href="#edit-looks" style="--r:7deg;--y:24px"><span class="tarot__no">IV</span><span class="tarot__tag">The edit</span><img src="assets/products/p-26.webp" alt="" loading="lazy" /><span class="tarot__name">Full Looks</span><span class="tarot__sub">Coats · Capelets</span></a>
       </div>
     </section>
 
-    <!-- SECTION 9: REAL INSTAGRAM REELS SHOWCASE (3 Compressed H.264 MP4s) -->
-    <section id="reels" class="reels" aria-labelledby="reels-title">
-      <div class="container">
-        <div class="reels__head">
+    <!-- ============ 5b. THE RAIL (pinned horizontal product track) ============ -->
+    <section class="rail" id="shop" aria-labelledby="rail-title">
+      <div class="rail__stage">
+        <header class="rail__head">
           <div>
-            <h2 id="reels-title" class="section-title">In Motion on <em>Instagram</em></h2>
-            <p class="section-intro">Fresh rack drops filmed straight from our Rynjah showroom. Follow <strong>@rosiesboutique_shillong</strong> for daily arrivals.</p>
+            <p class="label">Shop the rail</p>
+            <h2 class="rail__title" id="rail-title">This week on <em>the rail</em></h2>
           </div>
-          <a class="btn btn--secondary" href="https://www.instagram.com/rosiesboutique_shillong/reels/" target="_blank" rel="noopener noreferrer">Watch on Instagram</a>
-        </div>
-        <div class="reels__grid" id="reels-grid"></div>
-      </div>
-    </section>
-
-    <!-- SECTION 10: CUSTOM STYLING NOTE CARD -->
-    <section id="note" class="note-section" aria-labelledby="note-title">
-      <div class="container note-layout">
-        <div class="note-copy">
-          <h2 id="note-title" class="section-title">Include a <em>Styling Note</em></h2>
-          <p class="section-intro">Ordering a gift, requesting exact chest or length measurements, or reserving a piece to try on in Rynjah? Write it below and we will attach it straight to your WhatsApp enquiry.</p>
-          <div class="note-field">
-            <label for="styling-note-input" class="field-label">Your note for Rosie’s team</label>
-            <textarea id="styling-note-input" name="stylingNote" rows="3" maxlength="220" placeholder="Example: Please hold Size M for Saturday 3 PM try-on, or gift-wrap with a birthday card…"></textarea>
-            <div class="note-field__foot">
-              <span class="note-hint">Automatically included in your WhatsApp message</span>
-              <span class="note-count" id="note-char-count">0 / 220</span>
-            </div>
+          <div class="rail__meta">
+            <span class="rail__count"><b class="rail__cur">01</b> / <span>20</span></span>
+            <span class="rail__bar"><i></i></span>
+            <span class="label rail__hint">Scroll · Drag · Tap to enquire</span>
           </div>
-        </div>
-        <div class="note-card-wrap">
-          <div class="atelier-card" aria-live="polite">
-            <div class="atelier-card__top">
-              <span class="atelier-card__crest" translate="no">RB</span>
-              <span class="atelier-card__loc">Rynjah · Shillong</span>
-            </div>
-            <p class="atelier-card__body" id="note-preview-text">“Please check availability in Size M and share closest shoulder measurements.”</p>
-            <div class="atelier-card__foot">
-              <span>Rosie’s Boutique Atelier Note</span>
-              <span>+91 70019 57639</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 11: 3-STEP HOW TO ORDER (GSAP MotionPath) -->
-    <section id="how-to-order" class="how-section" aria-labelledby="how-title">
-      <div class="container">
-        <h2 id="how-title" class="section-title">How to <em>Order</em></h2>
-        <div class="how-stage">
-          <svg class="how-path-svg" viewBox="0 0 960 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <path id="order-motion-path" d="M 80 68 C 240 16, 360 108, 480 58 C 600 10, 740 104, 880 54" stroke="rgba(126, 29, 57, 0.22)" stroke-width="2" stroke-dasharray="5 6" />
-            <circle id="order-pearl" cx="80" cy="68" r="7" fill="#7E1D39" stroke="#FAF6F6" stroke-width="3" />
-          </svg>
-          <ol class="how-steps">
-            <li class="how-step">
-              <span class="how-step__num">01</span>
-              <h3>Pick Your Pieces</h3>
-              <p>Tap <strong>+</strong> on any lookbook piece or compose a custom 3D look in your preferred size.</p>
+        </header>
+        <div class="rail__viewport">
+          <ol class="rail__track">
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Ruby%20Tweed%20Camellia%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA01%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº01</span><span class="piece__cat">Korean Tweed</span>
+                <span class="piece__img"><img src="assets/products/p-10.webp" alt="Ruby Tweed Camellia Jacket" loading="lazy" /></span>
+                <span class="piece__name">Ruby Tweed Camellia Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
             </li>
-            <li class="how-step">
-              <span class="how-step__num">02</span>
-              <h3>Confirm on WhatsApp</h3>
-              <p>Send your pre-filled enquiry to our sole official number <strong>7001957639</strong> for live stock &amp; fit guidance.</p>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Ivory%20Tweed%20Peplum%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA02%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº02</span><span class="piece__cat">Korean Tweed</span>
+                <span class="piece__img"><img src="assets/products/p-06.webp" alt="Ivory Tweed Peplum Jacket" loading="lazy" /></span>
+                <span class="piece__name">Ivory Tweed Peplum Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
             </li>
-            <li class="how-step">
-              <span class="how-step__num">03</span>
-              <h3>Try On or Deliver</h3>
-              <p>Visit our Rynjah showroom to try on in person, or arrange doorstep delivery across Shillong.</p>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Silver%20Boucl%C3%A9%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA03%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº03</span><span class="piece__cat">Korean Tweed</span>
+                <span class="piece__img"><img src="assets/products/p-09.webp" alt="Silver Bouclé Jacket" loading="lazy" /></span>
+                <span class="piece__name">Silver Bouclé Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Flecked%20Tweed%20Pocket%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA04%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº04</span><span class="piece__cat">Korean Tweed</span>
+                <span class="piece__img"><img src="assets/products/p-07.webp" alt="Flecked Tweed Pocket Jacket" loading="lazy" /></span>
+                <span class="piece__name">Flecked Tweed Pocket Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Charcoal%20Bow-Clasp%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA05%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº05</span><span class="piece__cat">Outerwear</span>
+                <span class="piece__img"><img src="assets/products/p-02.webp" alt="Charcoal Bow-Clasp Jacket" loading="lazy" /></span>
+                <span class="piece__name">Charcoal Bow-Clasp Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Crimson%20Faux-Fur%20Capelet%20still%20available%3F%20%28Rail%20N%C2%BA06%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº06</span><span class="piece__cat">Outerwear</span>
+                <span class="piece__img"><img src="assets/products/p-03.webp" alt="Crimson Faux-Fur Capelet" loading="lazy" /></span>
+                <span class="piece__name">Crimson Faux-Fur Capelet</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Camel%20Shearling%20Moto%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA07%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº07</span><span class="piece__cat">Winter Jackets</span>
+                <span class="piece__img"><img src="assets/products/p-24.webp" alt="Camel Shearling Moto Jacket" loading="lazy" /></span>
+                <span class="piece__name">Camel Shearling Moto Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Rust%20Belted%20Suede%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA08%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº08</span><span class="piece__cat">Winter Jackets</span>
+                <span class="piece__img"><img src="assets/products/p-23.webp" alt="Rust Belted Suede Jacket" loading="lazy" /></span>
+                <span class="piece__name">Rust Belted Suede Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Cocoa%20Suede%20Zip%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA09%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº09</span><span class="piece__cat">Winter Jackets</span>
+                <span class="piece__img"><img src="assets/products/p-17.webp" alt="Cocoa Suede Zip Jacket" loading="lazy" /></span>
+                <span class="piece__name">Cocoa Suede Zip Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Oat%20Faux-Fur%20Collar%20Knit%20still%20available%3F%20%28Rail%20N%C2%BA10%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº10</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-26.webp" alt="Oat Faux-Fur Collar Knit" loading="lazy" /></span>
+                <span class="piece__name">Oat Faux-Fur Collar Knit</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Blush%20Pearl%20Cardigan%20still%20available%3F%20%28Rail%20N%C2%BA11%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº11</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-30.webp" alt="Blush Pearl Cardigan" loading="lazy" /></span>
+                <span class="piece__name">Blush Pearl Cardigan</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Butter%20Cable%20Cardigan%20still%20available%3F%20%28Rail%20N%C2%BA12%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº12</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-29.webp" alt="Butter Cable Cardigan" loading="lazy" /></span>
+                <span class="piece__name">Butter Cable Cardigan</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Lilac%20Button%20Knit%20still%20available%3F%20%28Rail%20N%C2%BA13%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº13</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-28.webp" alt="Lilac Button Knit" loading="lazy" /></span>
+                <span class="piece__name">Lilac Button Knit</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Lime%20Stripe%20Cardigan%20still%20available%3F%20%28Rail%20N%C2%BA14%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº14</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-31.webp" alt="Lime Stripe Cardigan" loading="lazy" /></span>
+                <span class="piece__name">Lime Stripe Cardigan</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Cream%20Bow-Collar%20Cardigan%20still%20available%3F%20%28Rail%20N%C2%BA15%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº15</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-32.webp" alt="Cream Bow-Collar Cardigan" loading="lazy" /></span>
+                <span class="piece__name">Cream Bow-Collar Cardigan</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Scarlet%20Gold-Button%20Cardigan%20still%20available%3F%20%28Rail%20N%C2%BA16%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº16</span><span class="piece__cat">Knitwear</span>
+                <span class="piece__img"><img src="assets/products/p-38.webp" alt="Scarlet Gold-Button Cardigan" loading="lazy" /></span>
+                <span class="piece__name">Scarlet Gold-Button Cardigan</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Plaid%20Tweed%20Mini%20Skirt%20still%20available%3F%20%28Rail%20N%C2%BA17%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº17</span><span class="piece__cat">Skirts</span>
+                <span class="piece__img"><img src="assets/products/p-05.webp" alt="Plaid Tweed Mini Skirt" loading="lazy" /></span>
+                <span class="piece__name">Plaid Tweed Mini Skirt</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Olive%20Corduroy%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA18%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº18</span><span class="piece__cat">Casual</span>
+                <span class="piece__img"><img src="assets/products/p-21.webp" alt="Olive Corduroy Jacket" loading="lazy" /></span>
+                <span class="piece__name">Olive Corduroy Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Printed%20Utility%20Jacket%20still%20available%3F%20%28Rail%20N%C2%BA19%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº19</span><span class="piece__cat">Casual</span>
+                <span class="piece__img"><img src="assets/products/p-20.webp" alt="Printed Utility Jacket" loading="lazy" /></span>
+                <span class="piece__name">Printed Utility Jacket</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+            <li class="piece">
+              <a class="piece__card" href="https://wa.me/917001957639?text=Hi%20Rosie%27s%21%20Is%20the%20Olive%20Half-Zip%20Fleece%20still%20available%3F%20%28Rail%20N%C2%BA20%29" target="_blank" rel="noopener">
+                <span class="piece__no">Nº20</span><span class="piece__cat">Casual</span>
+                <span class="piece__img"><img src="assets/products/p-11.webp" alt="Olive Half-Zip Fleece" loading="lazy" /></span>
+                <span class="piece__name">Olive Half-Zip Fleece</span>
+                <span class="piece__cta">Enquire on WhatsApp <span aria-hidden="true">→</span></span>
+              </a>
             </li>
           </ol>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 12: VISIT RYNJAH STUDIO & OFFICIAL NOTICE -->
-    <section id="visit" class="visit" aria-labelledby="visit-title">
-      <div class="container visit__grid">
-        <div class="visit__info">
-          <span class="kicker">Rynjah Showroom</span>
-          <h2 id="visit-title" class="section-title">Visit <em>Rosie’s</em></h2>
-          <dl class="visit__details">
-            <div>
-              <dt>Address</dt>
-              <dd>Above Shemphang Tent House, Opposite Mawrie Complex, before reaching Rynjah Police Station, Rynjah, Shillong, Meghalaya 793006</dd>
-            </div>
-            <div>
-              <dt>Official WhatsApp &amp; Call</dt>
-              <dd><a href="tel:+917001957639">+91 70019 57639</a></dd>
-            </div>
-            <div>
-              <dt>Showroom Hours</dt>
-              <dd>Monday – Saturday, 10:00 AM – 8:00 PM <span class="visit__note">(confirm Sunday &amp; holiday hours via WhatsApp)</span></dd>
-            </div>
-            <div>
-              <dt>Official Ordering Notice</dt>
-              <dd>Orders are accepted exclusively through <strong>@rosiesboutique_shillong</strong> and <strong>7001957639</strong>.</dd>
-            </div>
-          </dl>
-          <div class="visit__actions">
-            <a class="btn btn--primary" href="https://wa.me/917001957639?text=Hi%20Rosie%E2%80%99s%20Boutique%20Shillong%2C%20I%E2%80%99d%20like%20to%20visit%20or%20enquire%20about%20current%20stock." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>
-            <a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&query=Rosie%27s+Boutique+Rynjah+Opposite+Mawrie+Complex+Shillong+Meghalaya" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    <!-- ============ 6. CATEGORY ROWS + STICKY BAND ============ -->
+    <section class="cats" id="categories" aria-labelledby="cats-title">
+      <div class="cats__head">
+        <span class="label">Vibe</span>
+        <h2 class="label" id="cats-title">What we stock, all under one roof</h2>
+        <span class="label">Pieces</span>
+      </div>
+      <div class="cats__wrap">
+        <div class="cats__bandwrap" aria-hidden="true">
+          <div class="cats__band">
+            <div class="cats__ghost"></div>
+            <div class="cats__imgs cats__imgs--l"></div>
+            <div class="cats__imgs cats__imgs--r"></div>
           </div>
         </div>
-        <figure class="visit__media">
-          <img src="assets/img/look-20.webp" width="640" height="640" loading="lazy" alt="Fresh winter outerwear and tweed racks inside Rosie's Boutique showroom in Rynjah, Shillong" />
-          <figcaption>Inside the Rynjah Showroom · Opposite Mawrie Complex, Shillong</figcaption>
+        <ul class="cats__list">
+          <li class="cat" data-l="assets/products/p-06.webp" data-r="assets/products/p-09.webp">
+            <span class="cat__tags"><i>Cropped</i><i>Bouclé</i><i>Pearl</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20tweed%20jackets%20do%20you%20have%20in%20stock%3F" target="_blank" rel="noopener">Tweed Jackets</a>
+            <span class="cat__dots"><img src="assets/products/p-10.webp" alt="" /><img src="assets/products/p-07.webp" alt="" /><img src="assets/products/p-02.webp" alt="" /></span>
+          </li>
+          <li class="cat" data-l="assets/products/p-29.webp" data-r="assets/products/p-38.webp">
+            <span class="cat__tags"><i>Soft</i><i>Buttoned</i><i>Colour</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20cardigans%20do%20you%20have%20in%20stock%3F" target="_blank" rel="noopener">Cardigans</a>
+            <span class="cat__dots"><img src="assets/products/p-30.webp" alt="" /><img src="assets/products/p-31.webp" alt="" /><img src="assets/products/p-32.webp" alt="" /></span>
+          </li>
+          <li class="cat" data-l="assets/img/look-12.webp" data-r="assets/img/look-13.webp">
+            <span class="cat__tags"><i>Longline</i><i>Belted</i><i>Wool</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20winter%20coats%20do%20you%20have%20in%20stock%3F" target="_blank" rel="noopener">Winter Coats</a>
+            <span class="cat__dots"><img src="assets/img/look-37.webp" alt="" /><img src="assets/img/look-12.webp" alt="" /></span>
+          </li>
+          <li class="cat" data-l="assets/products/p-23.webp" data-r="assets/products/p-24.webp">
+            <span class="cat__tags"><i>Suede</i><i>Shearling</i><i>Moto</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20suede%20and%20shearling%20jackets%20do%20you%20have%3F" target="_blank" rel="noopener">Suede &amp; Shearling</a>
+            <span class="cat__dots"><img src="assets/products/p-17.webp" alt="" /><img src="assets/products/p-23.webp" alt="" /><img src="assets/products/p-24.webp" alt="" /></span>
+          </li>
+          <li class="cat" data-l="assets/products/p-03.webp" data-r="assets/products/p-26.webp">
+            <span class="cat__tags"><i>Faux fur</i><i>Capelet</i><i>Plush</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20capelets%20and%20faux-fur%20pieces%20do%20you%20have%3F" target="_blank" rel="noopener">Fur &amp; Capelets</a>
+            <span class="cat__dots"><img src="assets/products/p-03.webp" alt="" /><img src="assets/products/p-26.webp" alt="" /></span>
+          </li>
+          <li class="cat" data-l="assets/products/p-05.webp" data-r="assets/img/look-22.webp">
+            <span class="cat__tags"><i>Plaid</i><i>Mini</i><i>Midi</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20skirts%20and%20sets%20do%20you%20have%20in%20stock%3F" target="_blank" rel="noopener">Skirts &amp; Sets</a>
+            <span class="cat__dots"><img src="assets/products/p-05.webp" alt="" /><img src="assets/img/look-04.webp" alt="" /></span>
+          </li>
+          <li class="cat" data-l="assets/products/p-21.webp" data-r="assets/products/p-11.webp">
+            <span class="cat__tags"><i>Fleece</i><i>Corduroy</i><i>Easy</i></span>
+            <a class="cat__name" href="https://wa.me/917001957639?text=Hi!%20What%20casual%20jackets%20and%20fleece%20do%20you%20have%3F" target="_blank" rel="noopener">Everyday Casual</a>
+            <span class="cat__dots"><img src="assets/products/p-11.webp" alt="" /><img src="assets/products/p-20.webp" alt="" /><img src="assets/products/p-21.webp" alt="" /></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 7. DECK ============ -->
+    <section class="deck" id="deck" aria-labelledby="deck-title">
+      <div class="deck__stage">
+        <h2 class="deck__t deck__t--1" id="deck-title">Your Style,</h2>
+        <div class="deck__cards">
+          <div class="dcard"><div class="dcard__in"><div class="dcard__back"><span>ROSIE’S</span><b>RB</b><span>RYNJAH</span></div><div class="dcard__front"><img src="assets/products/p-09.webp" alt="Silver bouclé jacket" loading="lazy" /><span>Silver Bouclé</span></div></div></div>
+          <div class="dcard"><div class="dcard__in"><div class="dcard__back"><span>ROSIE’S</span><b>RB</b><span>RYNJAH</span></div><div class="dcard__front"><img src="assets/products/p-38.webp" alt="Scarlet cardigan with gold buttons" loading="lazy" /><span>Scarlet Cardigan</span></div></div></div>
+          <div class="dcard"><div class="dcard__in"><div class="dcard__back"><span>ROSIE’S</span><b>RB</b><span>RYNJAH</span></div><div class="dcard__front"><img src="assets/products/p-06.webp" alt="Ivory tweed peplum jacket" loading="lazy" /><span>Ivory Peplum</span></div></div></div>
+          <div class="dcard"><div class="dcard__in"><div class="dcard__back"><span>ROSIE’S</span><b>RB</b><span>RYNJAH</span></div><div class="dcard__front"><img src="assets/products/p-23.webp" alt="Rust belted suede jacket" loading="lazy" /><span>Rust Suede</span></div></div></div>
+          <div class="dcard"><div class="dcard__in"><div class="dcard__back"><span>ROSIE’S</span><b>RB</b><span>RYNJAH</span></div><div class="dcard__front"><img src="assets/products/p-28.webp" alt="Lilac button knit" loading="lazy" /><span>Lilac Knit</span></div></div></div>
+        </div>
+        <p class="deck__t deck__t--2" aria-hidden="true">Our Rails</p>
+      </div>
+    </section>
+
+    <!-- ============ 8. NOTE CARDS over giant type ============ -->
+    <section class="notes" aria-labelledby="notes-title">
+      <div class="notes__grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h2 class="notes__giant" id="notes-title"><span>Made</span><span>for the</span><span>Hills</span></h2>
+      <div class="notes__cards">
+        <article class="note" style="--x:4%;--rot:-3deg" data-speed="0.85"><span class="note__q">“</span><span class="note__no">Nº01</span><p>See something on our Instagram? Screenshot it and send it to us on WhatsApp. We’ll confirm size and stock.</p><footer><b>How to order</b><span>Rosie’s</span></footer></article>
+        <article class="note" style="--x:66%;--rot:3deg" data-speed="1.15"><span class="note__q">“</span><span class="note__no">Nº02</span><p>Come and try it on in Rynjah: above Shemphang Tent House, opposite Mawrie Complex, near Rynjah Police Station.</p><footer><b>Try it on</b><span>Rynjah</span></footer></article>
+        <article class="note" style="--x:30%;--rot:-2deg" data-speed="1.3"><span class="note__q">“</span><span class="note__no">Nº03</span><p>New pieces go up on @rosiesboutique_shillong first, for 42.7K followers. Turn on notifications so you don’t miss a drop.</p><footer><b>New drops</b><span>Instagram</span></footer></article>
+        <article class="note" style="--x:70%;--rot:-4deg" data-speed="0.9"><span class="note__q">“</span><span class="note__no">Nº04</span><p>Orders are taken only through @rosiesboutique_shillong and our number, 70019 57639. Anyone else isn’t us.</p><footer><b>Official channels</b><span>Notice</span></footer></article>
+        <article class="note" style="--x:8%;--rot:2deg" data-speed="1.2"><span class="note__q">“</span><span class="note__no">Nº05</span><p>Not sure about the fit? Ask us for chest, shoulder and length measurements before you buy.</p><footer><b>Fit help</b><span>WhatsApp</span></footer></article>
+        <article class="note" style="--x:44%;--rot:3deg" data-speed="1"><span class="note__q">“</span><span class="note__no">Nº06</span><p>Open Monday to Saturday, 10 AM to 8 PM. Message us to check Sunday and holiday hours.</p><footer><b>Hours</b><span>To confirm</span></footer></article>
+      </div>
+    </section>
+
+    <!-- ============ 8b. IN MOTION (the shop's own reels) ============ -->
+    <section class="reels" id="motion" aria-labelledby="reels-title">
+      <div class="reels__head">
+        <p class="eyebrow eyebrow--flourish">
+          <svg class="flourish" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 6c8-6 14 6 22 0s14-6 20 0M44 6l6-4M44 6l6 4M50 2l8 4-8 4"/></svg>
+          <span>Straight from the showroom</span>
+          <svg class="flourish flourish--r" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 6c8-6 14 6 22 0s14-6 20 0M44 6l6-4M44 6l6 4M50 2l8 4-8 4"/></svg>
+        </p>
+        <h2 class="reels__title" id="reels-title">In <em>motion</em></h2>
+      </div>
+      <div class="reels__row">
+        <figure class="reel">
+          <div class="reel__frame"><video muted loop playsinline preload="none" poster="assets/video/reel-01-poster.webp" aria-label="Video: ivory and noir tweed jackets shown in the Rynjah showroom"><source src="assets/video/reel-01.mp4" type="video/mp4" /></video></div>
+          <figcaption><span class="label">Reel 01</span><b>Ivory &amp; noir tweed</b></figcaption>
         </figure>
+        <figure class="reel">
+          <div class="reel__frame"><video muted loop playsinline preload="none" poster="assets/video/reel-02-poster.webp" aria-label="Video: faux-fur capelets in crimson, ivory and black"><source src="assets/video/reel-02.mp4" type="video/mp4" /></video></div>
+          <figcaption><span class="label">Reel 02</span><b>Faux-fur capelets</b></figcaption>
+        </figure>
+        <figure class="reel">
+          <div class="reel__frame"><video muted loop playsinline preload="none" poster="assets/video/reel-03-poster.webp" aria-label="Video: sparkle tweed jacket and skirt sets"><source src="assets/video/reel-03.mp4" type="video/mp4" /></video></div>
+          <figcaption><span class="label">Reel 03</span><b>Sparkle tweed sets</b></figcaption>
+        </figure>
+      </div>
+      <div class="reels__foot">
+        <a class="btn btn--pine" href="https://www.instagram.com/rosiesboutique_shillong/reels/" target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt">Follow @rosiesboutique_shillong</span><span class="btn__dot"></span></a>
+        <p class="label">42.7K followers · new drops posted first</p>
+      </div>
+    </section>
+
+    <!-- ============ 9. FAQ ============ -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 class="faq__title" id="faq-title"><span class="fl">Got a</span><span class="fl">question?</span></h2>
+      <div class="faq__list">
+        <details class="qa"><summary>How do I order a piece?<i aria-hidden="true"></i></summary><div class="qa__a"><p>Send a screenshot or the name of the piece to us on WhatsApp at +91 70019 57639, or DM @rosiesboutique_shillong. We’ll confirm your size and availability.</p></div></details>
+        <details class="qa"><summary>Where is the boutique?<i aria-hidden="true"></i></summary><div class="qa__a"><p>Above Shemphang Tent House, opposite Mawrie Complex, near Rynjah Police Station, Rynjah, Shillong, Meghalaya 793006.</p></div></details>
+        <details class="qa"><summary>What are your opening hours?<i aria-hidden="true"></i></summary><div class="qa__a"><p>Monday to Saturday, 10:00 AM to 8:00 PM. Please confirm Sunday and holiday hours on WhatsApp.</p></div></details>
+        <details class="qa"><summary>Can I reserve a piece to try on?<i aria-hidden="true"></i></summary><div class="qa__a"><p>Message us on WhatsApp with the piece, your size and when you’d like to come in, and we’ll let you know if we can hold it.</p></div></details>
+        <details class="qa"><summary>Do you deliver?<i aria-hidden="true"></i></summary><div class="qa__a"><p>Ask us on WhatsApp. We’ll tell you what delivery options are available for your area.</p></div></details>
+        <details class="qa"><summary>How do I know an account is really Rosie’s?<i aria-hidden="true"></i></summary><div class="qa__a"><p>We only take orders through @rosiesboutique_shillong on Instagram and +91 70019 57639.</p></div></details>
+      </div>
+    </section>
+
+    <!-- ============ 10. SELECTED LOOKS (strip accordion) ============ -->
+    <section class="looks" id="looks" aria-labelledby="looks-title">
+      <div class="looks__head">
+        <p class="label">Selected looks</p>
+        <h2 class="looks__title" id="looks-title" data-lines>An outfit is noticed long before it is explained. It is how Shillong reads you, remembers you and recognises you. <em>We pick the pieces worth being seen in.</em></h2>
+      </div>
+      <div class="strips">
+        <figure class="strip"><img src="assets/img/look-01.webp" alt="Ivory tweed jacket with a mini skirt" loading="lazy" /><figcaption><span>001</span><b>Ivory Tweed</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-04.webp" alt="Grey tweed jacket and skirt with a bow" loading="lazy" /><figcaption><span>002</span><b>Grey Bow Set</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-12.webp" alt="Olive belted maxi coat" loading="lazy" /><figcaption><span>003</span><b>Olive Maxi Coat</b></figcaption></figure>
+        <figure class="strip is-open"><img src="assets/img/look-36.webp" alt="Crimson tweed jacket and skirt set" loading="lazy" /><figcaption><span>004</span><b>Crimson Tweed Set</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-13.webp" alt="Houndstooth longline coat with ankle boots" loading="lazy" /><figcaption><span>005</span><b>Longline Coat</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-14.webp" alt="Black tweed jacket and long skirt" loading="lazy" /><figcaption><span>006</span><b>Noir Tweed</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-22.webp" alt="Black turtleneck and plaid midi skirt" loading="lazy" /><figcaption><span>007</span><b>Plaid Midi</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-25.webp" alt="Plaid tweed jacket with a mini skirt and knee boots" loading="lazy" /><figcaption><span>008</span><b>Plaid &amp; Boots</b></figcaption></figure>
+        <figure class="strip"><img src="assets/img/look-37.webp" alt="Burgundy belted coat dress" loading="lazy" /><figcaption><span>009</span><b>Burgundy Coat</b></figcaption></figure>
+      </div>
+      <a class="bookbar" href="#visit">
+        <img class="bookbar__deco bookbar__deco--l" src="assets/products/p-03.webp" alt="" aria-hidden="true" />
+        <span class="bookbar__txt">Visit the boutique</span>
+        <img class="bookbar__deco bookbar__deco--r" src="assets/products/p-30.webp" alt="" aria-hidden="true" />
+      </a>
+    </section>
+
+    <!-- ============ 10b. FIND THE SHOP ============ -->
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <div class="visit__left">
+        <p class="label">Find the shop</p>
+        <h2 class="visit__title" id="visit-title"><span class="fl">Rynjah,</span><span class="fl"><em>Shillong</em></span></h2>
+        <svg class="route" viewBox="0 0 520 220" aria-label="Directions: from Rynjah Police Station, pass Mawrie Complex; Rosie's is opposite, above Shemphang Tent House">
+          <path class="route__path" d="M18 180 C 110 180 130 70 230 92 S 380 190 470 60" />
+          <g class="route__stop" transform="translate(18 180)"><circle r="6"/><text x="0" y="28" text-anchor="start">Rynjah Police Station</text></g>
+          <g class="route__stop" transform="translate(262 108)"><circle r="6"/><text x="0" y="-16" text-anchor="middle">Mawrie Complex</text></g>
+          <g class="route__stop route__stop--end" transform="translate(470 60)"><circle r="10"/><circle r="4" class="route__core"/><text x="0" y="-20" text-anchor="end">Rosie’s, opposite</text></g>
+        </svg>
+      </div>
+      <div class="visit__right">
+        <dl class="visit__list">
+          <div><dt>Address</dt><dd>Above Shemphang Tent House, opposite Mawrie Complex, near Rynjah Police Station, Rynjah, Shillong, Meghalaya 793006</dd></div>
+          <div><dt>Hours</dt><dd>
+            <ul class="hours">
+              <li data-d="1"><span>Monday</span><span>10 AM – 8 PM</span></li>
+              <li data-d="2"><span>Tuesday</span><span>10 AM – 8 PM</span></li>
+              <li data-d="3"><span>Wednesday</span><span>10 AM – 8 PM</span></li>
+              <li data-d="4"><span>Thursday</span><span>10 AM – 8 PM</span></li>
+              <li data-d="5"><span>Friday</span><span>10 AM – 8 PM</span></li>
+              <li data-d="6"><span>Saturday</span><span>10 AM – 8 PM</span></li>
+              <li data-d="0"><span>Sunday</span><span>Ask on WhatsApp</span></li>
+            </ul>
+          </dd></div>
+          <div><dt>WhatsApp &amp; call</dt><dd><a href="tel:+917001957639">+91 70019 57639</a></dd></div>
+        </dl>
+        <div class="visit__actions">
+          <a class="btn btn--pine" href="https://www.google.com/maps/search/?api=1&amp;query=Rosie%27s+Boutique+Rynjah+Opposite+Mawrie+Complex+Shillong" target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt">Get directions</span><span class="btn__dot"></span></a>
+          <a class="btn btn--line" href="https://wa.me/917001957639?text=Hi%20Rosie%E2%80%99s!%20I%E2%80%99d%20like%20to%20visit%20the%20boutique." target="_blank" rel="noopener"><span class="btn__dot"></span><span class="btn__txt">Tell us you’re coming</span><span class="btn__dot"></span></a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <div class="site-footer__brand">
-        <span class="brand-mark__mono" aria-hidden="true">RB</span>
-        <div>
-          <p class="site-footer__name" translate="no">Rosie’s Boutique Shillong</p>
-          <p class="site-footer__meta">Rynjah, Shillong · Meghalaya 793006 · 42.7K on Instagram</p>
-        </div>
+  <!-- ============ 11. FOOTER ============ -->
+  <footer class="foot" id="contact">
+    <div class="foot__cols">
+      <div>
+        <p class="foot__lab">( Pages )</p>
+        <ul class="foot__pages">
+          <li><a href="#shop">Shop the Rail</a></li>
+          <li><a href="#edits">Collections</a></li>
+          <li><a href="#looks">Lookbook</a></li>
+          <li><a href="#visit">Find the Shop</a></li>
+        </ul>
       </div>
-      <div class="site-footer__links">
-        <a href="https://www.instagram.com/rosiesboutique_shillong/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://wa.me/917001957639" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <a href="#collection">Lookbook</a>
-        <a href="#custom">3D Customizer</a>
+      <div>
+        <p class="foot__lab">( Categories )</p>
+        <ul class="foot__cats">
+          <li><a href="#categories"><b>Tweed</b> jackets</a></li>
+          <li><a href="#categories"><b>Knit</b> cardigans</a></li>
+          <li><a href="#categories"><b>Winter</b> coats</a></li>
+          <li><a href="#categories"><b>Suede</b> &amp; shearling</a></li>
+          <li><a href="#categories"><b>Skirts</b> &amp; sets</a></li>
+        </ul>
       </div>
+      <div>
+        <p class="foot__lab">( Contact )</p>
+        <p class="foot__status"><i class="foot__dot"></i><b class="foot__open">—</b> <span class="foot__clock">Shillong —</span></p>
+        <p class="foot__addr">Above Shemphang Tent House, opposite Mawrie Complex, near Rynjah Police Station, Rynjah, Shillong, Meghalaya 793006</p>
+        <p><a href="tel:+917001957639">+91 70019 57639</a></p>
+        <ul class="foot__soc">
+          <li><a href="https://www.instagram.com/rosiesboutique_shillong/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://wa.me/917001957639" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rosie%27s+Boutique+Rynjah+Shillong" target="_blank" rel="noopener">Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__mark" aria-hidden="true" translate="no">
+      <span>R</span><span>O</span><span>S</span><span>I</span><span>E</span><span>’</span><span>S</span>
+    </div>
+    <p class="foot__sub">Boutique Shillong</p>
+    <div class="foot__base">
+      <p>© <span class="yr">2026</span> Rosie’s Boutique Shillong</p>
+      <p>Concept demo. Product photos from @rosiesboutique_shillong, background-removed for preview.</p>
+      <p><button type="button" class="foot__motion" data-motion-toggle>Motion: <b>On</b></button></p>
     </div>
   </footer>
 
-  <!-- MOBILE STICKY BOTTOM BAR (Strictly hidden on Hero y=0, revealed after scrolling past Hero) -->
-  <div class="mobile-bar" id="mobile-bar" aria-label="Quick boutique actions">
-    <button type="button" class="mobile-bar__bag" id="mobile-tray-btn" aria-controls="tray" aria-expanded="false">
-      <span>Enquiry Bag</span>
-      <span class="mobile-bar__count" id="mobile-bag-count">0</span>
-    </button>
-    <a class="mobile-bar__wa" id="mobile-wa-direct" href="https://wa.me/917001957639?text=Hi%20Rosie%E2%80%99s%20Boutique%20Shillong%2C%20I%E2%80%99d%20like%20to%20enquire%20about%20a%20piece." target="_blank" rel="noopener noreferrer">WhatsApp</a>
-  </div>
-
-  <!-- SLIDE-OVER WHATSAPP ENQUIRY TRAY -->
-  <div class="tray-backdrop" id="tray-backdrop" hidden></div>
-  <aside class="tray" id="tray" role="dialog" aria-modal="true" aria-labelledby="tray-title" hidden>
-    <div class="tray__head">
-      <h2 id="tray-title">WhatsApp Enquiry Bag</h2>
-      <button type="button" class="icon-btn" id="tray-close-btn" aria-label="Close enquiry bag">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-
-    <div class="tray__body">
-      <div id="tray-items" class="tray__items"></div>
-
-      <form id="tray-form" class="tray__form" novalidate>
-        <div class="form-row">
-          <label for="tray-size" class="field-label">Preferred Size</label>
-          <select id="tray-size" name="size">
-            <option value="XS">XS</option>
-            <option value="S">S</option>
-            <option value="M" selected>M</option>
-            <option value="L">L</option>
-            <option value="XL">XL</option>
-            <option value="Custom Fit">Custom / Check measurements</option>
-          </select>
-        </div>
-
-        <div class="form-row">
-          <label for="tray-area" class="field-label">Shillong Area / Pick-up</label>
-          <select id="tray-area" name="area">
-            <option value="Rynjah Showroom Try-On / Pick-up">Rynjah Showroom Try-On / Pick-up</option>
-            <option value="Laitumkhrah">Laitumkhrah</option>
-            <option value="Police Bazar / Khyndailad">Police Bazar / Khyndailad</option>
-            <option value="Nongthymmai">Nongthymmai</option>
-            <option value="Laban / Kench's Trace">Laban / Kench’s Trace</option>
-            <option value="Mawlai / Polo">Mawlai / Polo</option>
-            <option value="Outside Shillong (Courier)">Outside Shillong (Courier)</option>
-          </select>
-        </div>
-
-        <div class="form-row">
-          <label for="tray-date" class="field-label">Preferred Try-On or Delivery Date</label>
-          <input type="date" id="tray-date" name="date" />
-        </div>
-
-        <div class="form-row">
-          <label for="tray-note" class="field-label">Styling or Sizing Note</label>
-          <textarea id="tray-note" name="note" rows="2" maxlength="220" placeholder="Optional color preference or measurement request…"></textarea>
-        </div>
-      </form>
-    </div>
-
-    <div class="tray__foot">
-      <button type="button" class="btn btn--primary btn--full" id="tray-send-wa">Send Enquiry on WhatsApp</button>
-      <p class="tray__disclaimer">Opens WhatsApp to official store number +91 70019 57639.</p>
-    </div>
-  </aside>
-
-  <!-- LIVE TOAST -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
-  <!-- Self-hosted GSAP + ScrollTrigger + MotionPath + Lenis (desktop-only wheel, deferred for fast 4x CPU mobile paint) -->
-  <script defer src="vendor/gsap/gsap.min.js"></script>
-  <script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
-  <script defer src="vendor/gsap/MotionPathPlugin.min.js"></script>
-  <script defer src="vendor/lenis/lenis.min.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="vendor/gsap/CustomEase.min.js"></script>
+  <script src="vendor/lenis/lenis.min.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

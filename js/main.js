@@ -1,943 +1,587 @@
-/**
- * Rosie's Boutique Shillong — Scroll Story, Lookbook, 3D Customizer & WhatsApp Enquiry
- */
-import { BRAND_DATA, LOOKBOOK_ITEMS, REELS_ITEMS } from './catalog-data.js';
-import { createAtelierScene, CRAFT_PLATES } from './scene.js';
+/* ==========================================================================
+   Rosie's Boutique Shillong — motion system
+   Loader deck → hero wordmark + product pops → sticky ethos card →
+   values wheel → giant marquee → stacked edit cards → tarot fan →
+   category band → deck deal + flip → notes over giant type → FAQ →
+   strip lookbook → footer wordmark.
+   GSAP 3 + ScrollTrigger + CustomEase, Lenis smooth scroll.
+   ========================================================================== */
+(function () {
+  'use strict';
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const smoothstep = (e0, e1, x) => {
-  const t = clamp((x - e0) / (e1 - e0), 0, 1);
-  return t * t * (3 - 2 * t);
-};
+  var d = document.documentElement;
+  var reduced = d.classList.contains('reduced');
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-const isTouch = window.matchMedia('(pointer: coarse)').matches;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ------------------------------------------------------------------
+     Shared UI (works with or without motion)
+     ------------------------------------------------------------------ */
 
-if (reducedMotion) {
-  document.documentElement.classList.add('motion-off');
-}
+  // Button text roll: duplicate label for the hover slide.
+  $$('.btn__txt').forEach(function (el) {
+    var t = el.textContent.trim();
+    el.innerHTML = '<span class="btn__roll"><span>' + t + '</span><span aria-hidden="true">' + t + '</span></span>';
+  });
 
-// ==========================================================================
-// 1. Preloader (<= 1.2s guaranteed even on 4x CPU mobile via inline failsafe)
-// ==========================================================================
-function dismissPreloader() {
-  if (typeof window.__dismissPreloader === 'function') {
-    window.__dismissPreloader();
+  // Motion switch (pill + footer link)
+  function setMotion(on) {
+    try { localStorage.setItem('rb-motion', on ? 'on' : 'off'); } catch (e) {}
+    location.reload();
   }
-}
+  $$('[data-motion]').forEach(function (b) {
+    var isOn = b.getAttribute('data-motion') === 'on';
+    b.classList.toggle('is-on', isOn !== reduced);
+    b.setAttribute('aria-pressed', String(isOn !== reduced));
+    b.addEventListener('click', function () { if (isOn === reduced) setMotion(isOn); });
+  });
+  $$('[data-motion-toggle]').forEach(function (b) {
+    b.querySelector('b').textContent = reduced ? 'Off' : 'On';
+    b.addEventListener('click', function () { setMotion(reduced); });
+  });
 
-// ==========================================================================
-// 2. Enquiry Bag State & WhatsApp Builder
-// ==========================================================================
-const bag = [];
-let stylingNoteText = '';
-const customState = {
-  colorName: 'Bordeaux Silk',
-  colorHex: '#69172E',
-  sashHex: '#D89AA9',
-  silhouette: 'cropped',
-  silhouetteLabel: 'Cropped Tweed & Midi',
-  bag: 'mini',
-  bagLabel: 'Structured Mini Bag',
-  size: 'M',
-};
+  // Mobile menu
+  var nav = $('#nav');
+  var burger = $('.nav__burger');
+  var menu = $('#menu');
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (open) menu.hidden = false;
+    else setTimeout(function () { if (!nav.classList.contains('is-open')) menu.hidden = true; }, 700);
+  }
+  burger.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
+  $$('#menu a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); burger.focus(); } });
 
-const toastEl = document.getElementById('toast');
-let toastTimer = null;
+  // Footer live status (Shillong time, Mon–Sat 10:00–20:00)
+  var statusEl = $('.foot__status');
+  function tickClock() {
+    var now = new Date();
+    var parts = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+      .formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+    var h = parseInt(parts.hour, 10) % 24, m = parseInt(parts.minute, 10), day = parts.weekday;
+    var mins = h * 60 + m;
+    var openDay = day !== 'Sun';
+    var open = openDay && mins >= 600 && mins < 1200;
+    var txt;
+    if (open) txt = 'Open · closes 8:00 PM';
+    else if (openDay && mins < 600) txt = 'Closed · opens today 10:00 AM';
+    else if (day === 'Sat' || day === 'Sun') txt = 'Closed · opens Monday 10:00 AM';
+    else txt = 'Closed · opens tomorrow 10:00 AM';
+    statusEl.classList.toggle('is-open', open);
+    $('.foot__open').textContent = txt;
+    $('.foot__clock').textContent = 'Shillong ' + parts.hour + ':' + parts.minute;
+  }
+  tickClock();
+  setInterval(tickClock, 30000);
 
-function showToast(msg) {
-  if (!toastEl) return;
-  toastEl.textContent = msg;
-  toastEl.hidden = false;
-  requestAnimationFrame(() => toastEl.classList.add('is-shown'));
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toastEl.classList.remove('is-shown');
-    window.setTimeout(() => {
-      toastEl.hidden = true;
-    }, 240);
-  }, 2400);
-}
+  // Highlight today in the hours list (Shillong time)
+  (function () {
+    var wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
+    var idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
+    var li = $('.hours li[data-d="' + idx + '"]');
+    if (li) li.classList.add('is-today');
+  })();
 
-function updateBagUI() {
-  const count = bag.length;
-  const headerCount = document.getElementById('header-bag-count');
-  const mobileCount = document.getElementById('mobile-bag-count');
-  if (headerCount) headerCount.textContent = String(count);
-  if (mobileCount) mobileCount.textContent = String(count);
-
-  const itemsWrap = document.getElementById('tray-items');
-  if (!itemsWrap) return;
-
-  if (count === 0) {
-    itemsWrap.innerHTML = `
-      <div class="tray-empty">
-        <p>Your enquiry bag is empty. Add pieces from the Showroom Lookbook or compose a custom 3D look.</p>
-        <button type="button" class="btn btn--secondary" id="empty-browse-btn">Browse Lookbook</button>
-      </div>
-    `;
-    const btn = document.getElementById('empty-browse-btn');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        closeTray();
-        document.getElementById('collection')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+  // Reels: play only while on screen
+  var reelVids = $$('.reel video');
+  if ('IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
       });
-    }
-    return;
+    }, { threshold: .35 });
+    reelVids.forEach(function (v) { vio.observe(v); });
   }
 
-  itemsWrap.innerHTML = bag
-    .map(
-      (item, idx) => `
-      <div class="tray-item">
-        <div class="tray-item__info">
-          <p class="tray-item__name">${escapeHtml(item.title)}</p>
-          <p class="tray-item__meta">${escapeHtml(item.meta)}</p>
-        </div>
-        <button type="button" class="tray-item__remove" data-remove-idx="${idx}" aria-label="Remove ${escapeHtml(item.title)}">Remove</button>
-      </div>
-    `
-    )
-    .join('');
-
-  itemsWrap.querySelectorAll('[data-remove-idx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const i = Number(btn.getAttribute('data-remove-idx'));
-      if (!Number.isNaN(i)) {
-        bag.splice(i, 1);
-        updateBagUI();
-        syncAddButtons();
-      }
-    });
-  });
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
-
-function addToBag(id, title, meta) {
-  const exists = bag.findIndex((b) => b.id === id);
-  if (exists >= 0) {
-    bag.splice(exists, 1);
-    updateBagUI();
-    syncAddButtons();
-    showToast(`Removed “${title}”`);
-    return false;
+  // Rail counter on phones (native swipe)
+  var railVp = $('.rail__viewport'), railCur = $('.rail__cur'), railBar = $('.rail__bar i');
+  var pieces = $$('.piece');
+  function railSet(p) {
+    var i = Math.min(pieces.length, Math.max(1, Math.round(p * (pieces.length - 1)) + 1));
+    railCur.textContent = (i < 10 ? '0' : '') + i;
+    railBar.style.transform = 'scaleX(' + Math.max(.02, p).toFixed(4) + ')';
   }
-  bag.push({ id, title, meta });
-  updateBagUI();
-  syncAddButtons();
-  showToast(`Added “${title}” to enquiry`);
-  return true;
-}
+  railVp.addEventListener('scroll', function () {
+    var max = railVp.scrollWidth - railVp.clientWidth;
+    if (max > 0) railSet(railVp.scrollLeft / max);
+  }, { passive: true });
+  railSet(0);
+  $$('.yr').forEach(function (y) { y.textContent = new Date().getFullYear(); });
 
-function syncAddButtons() {
-  const ids = new Set(bag.map((b) => b.id));
-  document.querySelectorAll('[data-look-add]').forEach((btn) => {
-    const id = btn.getAttribute('data-look-add');
-    const added = ids.has(id);
-    btn.classList.toggle('is-added', added);
-    btn.textContent = added ? '✓' : '+';
-    btn.setAttribute('aria-pressed', added ? 'true' : 'false');
-  });
-}
-
-function buildWhatsAppUrl() {
-  const sizeVal = document.getElementById('tray-size')?.value || customState.size;
-  const areaVal = document.getElementById('tray-area')?.value || 'Rynjah Showroom Try-On / Pick-up';
-  const dateVal = document.getElementById('tray-date')?.value || '';
-  const trayNote = (document.getElementById('tray-note')?.value || stylingNoteText || '').trim();
-
-  const lines = ['Hi Rosie’s Boutique Shillong, I’d like to enquire about:'];
-  if (bag.length > 0) {
-    bag.forEach((item, idx) => {
-      lines.push(`${idx + 1}. ${item.title} (${item.meta})`);
-    });
-  } else {
-    lines.push(`• Custom 3D Look: ${customState.colorName}, ${customState.silhouetteLabel}, ${customState.bagLabel}`);
-  }
-  lines.push(`Preferred Size: ${sizeVal}`);
-  lines.push(`Area / Visit: ${areaVal}`);
-  if (dateVal) lines.push(`Preferred Date: ${dateVal}`);
-  if (trayNote) lines.push(`Note: ${trayNote}`);
-
-  return `https://wa.me/${BRAND_DATA.whatsappIntl}?text=${encodeURIComponent(lines.join('\n'))}`;
-}
-
-// Tray open / close (with native inert focus trap on background landmarks)
-const trayEl = document.getElementById('tray');
-const trayBackdrop = document.getElementById('tray-backdrop');
-const headerTrayBtn = document.getElementById('header-tray-btn');
-const mobileTrayBtn = document.getElementById('mobile-tray-btn');
-const mainEl = document.getElementById('main');
-const siteHeaderEl = document.getElementById('site-header');
-const footerEl = document.querySelector('.site-footer');
-const mobileBarEl = document.getElementById('mobile-bar');
-let lastFocusEl = null;
-let lenisInstance = null;
-
-function setBackgroundInert(flag) {
-  [mainEl, siteHeaderEl, footerEl, mobileBarEl].forEach((el) => {
-    if (el) el.inert = flag;
-  });
-}
-
-function openTray() {
-  if (!trayEl || !trayBackdrop) return;
-  lastFocusEl = document.activeElement;
-  const trayNoteInput = document.getElementById('tray-note');
-  if (trayNoteInput && !trayNoteInput.value && stylingNoteText) {
-    trayNoteInput.value = stylingNoteText;
-  }
-  updateBagUI();
-  trayEl.hidden = false;
-  trayBackdrop.hidden = false;
-  setBackgroundInert(true);
-  requestAnimationFrame(() => {
-    trayEl.classList.add('is-open');
-    trayBackdrop.classList.add('is-open');
-  });
-  headerTrayBtn?.setAttribute('aria-expanded', 'true');
-  mobileTrayBtn?.setAttribute('aria-expanded', 'true');
-  document.getElementById('tray-close-btn')?.focus();
-}
-
-function closeTray() {
-  if (!trayEl || !trayBackdrop) return;
-  trayEl.classList.remove('is-open');
-  trayBackdrop.classList.remove('is-open');
-  setBackgroundInert(false);
-  headerTrayBtn?.setAttribute('aria-expanded', 'false');
-  mobileTrayBtn?.setAttribute('aria-expanded', 'false');
-  window.setTimeout(() => {
-    trayEl.hidden = true;
-    trayBackdrop.hidden = true;
-    if (lastFocusEl && typeof lastFocusEl.focus === 'function') {
-      lastFocusEl.focus();
-    }
-  }, 300);
-}
-
-headerTrayBtn?.addEventListener('click', openTray);
-mobileTrayBtn?.addEventListener('click', openTray);
-document.getElementById('tray-close-btn')?.addEventListener('click', closeTray);
-trayBackdrop?.addEventListener('click', closeTray);
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && trayEl && !trayEl.hidden) {
-    closeTray();
-  }
-});
-
-document.getElementById('tray-send-wa')?.addEventListener('click', () => {
-  const url = buildWhatsAppUrl();
-  window.open(url, '_blank', 'noopener,noreferrer');
-});
-
-// ==========================================================================
-// 3. Populate Real Instagram Lookbook (38 Real Photos) & 3 Real Reels
-// ==========================================================================
-const railTrack = document.getElementById('lookbook-rail');
-const archiveGrid = document.getElementById('lookbook-grid');
-
-function renderLookCard(item) {
-  return `
-    <article class="look-card" data-category="${escapeHtml(item.category)}">
-      <div class="look-card__media">
-        <img src="${item.src}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" alt="${escapeHtml(item.alt)}" />
-        <button type="button" class="look-card__add" data-look-add="${item.id}" data-look-title="${escapeHtml(item.title)}" data-look-cat="${escapeHtml(item.category)}" aria-label="Add ${escapeHtml(item.title)} to enquiry bag" aria-pressed="false">+</button>
-      </div>
-      <div class="look-card__meta">
-        <span class="look-card__cat">${escapeHtml(item.category)}</span>
-        <h3 class="look-card__title">${escapeHtml(item.title)}</h3>
-      </div>
-    </article>
-  `;
-}
-
-const signatureLooks = LOOKBOOK_ITEMS.slice(0, 12);
-const archiveLooks = LOOKBOOK_ITEMS.slice(12); // Remaining 26 real photos (total 38!)
-
-if (railTrack) {
-  railTrack.innerHTML = signatureLooks.map(renderLookCard).join('');
-}
-
-const FILTER_MAP = {
-  'Korean Tweed': new Set(['Korean Tweed', 'Tailored Sets', 'Evening Edit', 'Dresses & Coats']),
-  Outerwear: new Set(['Outerwear', 'New Arrivals', 'Footwear & Coats']),
-  'Skirts & Knits': new Set(['Skirts & Knits', 'Casualwear']),
-  'Winter Street': new Set(['Winter Street', 'Menswear']),
-  'Footwear & Bags': new Set(['Footwear & Bags', 'Footwear & Coats', 'Full Look', 'Accessories']),
-};
-
-function renderArchive(filter = 'All') {
-  if (!archiveGrid) return;
-  const list =
-    filter === 'All'
-      ? archiveLooks
-      : LOOKBOOK_ITEMS.filter((item) => {
-          const allowed = FILTER_MAP[filter];
-          return allowed ? allowed.has(item.category) : item.category === filter;
-        });
-
-  archiveGrid.innerHTML = list.map(renderLookCard).join('');
-  bindLookAddButtons(archiveGrid);
-  syncAddButtons();
-  if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-}
-
-function bindLookAddButtons(root) {
-  root.querySelectorAll('[data-look-add]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-look-add');
-      const title = btn.getAttribute('data-look-title');
-      const cat = btn.getAttribute('data-look-cat');
-      addToBag(id, title, cat);
-    });
-  });
-}
-
-if (railTrack) bindLookAddButtons(railTrack);
-renderArchive('All');
-
-// Filter chips
-const filterRow = document.getElementById('lookbook-filters');
-filterRow?.addEventListener('click', (e) => {
-  const chip = e.target.closest('.filter-chip');
-  if (!chip) return;
-  filterRow.querySelectorAll('.filter-chip').forEach((c) => {
-    const active = c === chip;
-    c.classList.toggle('is-active', active);
-    c.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-  renderArchive(chip.getAttribute('data-filter') || 'All');
-});
-
-// Statement category jump pills
-document.querySelectorAll('[data-jump-cat]').forEach((pill) => {
-  pill.addEventListener('click', () => {
-    const cat = pill.getAttribute('data-jump-cat') || 'All';
-    const targetChip = filterRow?.querySelector(`[data-filter="${cat}"]`);
-    if (targetChip) targetChip.click();
-    document.querySelector('.archive-block')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-  });
-});
-
-// Occasions quick-add buttons
-document.querySelectorAll('[data-quick-add]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const label = btn.getAttribute('data-quick-add') || 'Curated Edit';
-    addToBag(`edit-${label}`, label, 'Occasions Edit');
-  });
-});
-
-// Rail arrow buttons (native scroll on <= 980px; Lenis-aware scroll on desktop)
-document.getElementById('rail-prev')?.addEventListener('click', () => {
-  if (window.innerWidth <= 980 && railTrack) {
-    railTrack.scrollBy({ left: -290, behavior: reducedMotion ? 'auto' : 'smooth' });
-  } else if (lenisInstance) {
-    lenisInstance.scrollTo(window.scrollY - 480);
-  } else {
-    window.scrollBy({ top: -480, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }
-});
-document.getElementById('rail-next')?.addEventListener('click', () => {
-  if (window.innerWidth <= 980 && railTrack) {
-    railTrack.scrollBy({ left: 290, behavior: reducedMotion ? 'auto' : 'smooth' });
-  } else if (lenisInstance) {
-    lenisInstance.scrollTo(window.scrollY + 480);
-  } else {
-    window.scrollBy({ top: 480, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }
-});
-
-// Populate 3 Real Instagram Reels
-const reelsGrid = document.getElementById('reels-grid');
-if (reelsGrid) {
-  reelsGrid.innerHTML = REELS_ITEMS.map(
-    (reel) => `
-    <article class="reel-card">
-      <div class="reel-card__media">
-        <video
-          src="${reel.src}"
-          poster="${reel.poster}"
-          width="${reel.width}"
-          height="${reel.height}"
-          muted
-          loop
-          playsinline
-          preload="none"
-          aria-label="${escapeHtml(reel.title)} reel from Rosie's Boutique Shillong"
-        ></video>
-        <button type="button" class="reel-card__toggle" data-reel-toggle aria-pressed="false">Pause</button>
-      </div>
-      <div class="reel-card__foot">
-        <h3 class="reel-card__title">${escapeHtml(reel.title)}</h3>
-        <a class="link-btn" href="${reel.igUrl}" target="_blank" rel="noopener noreferrer">Open IG</a>
-      </div>
-    </article>
-  `
-  ).join('');
-
-  const videos = Array.from(reelsGrid.querySelectorAll('video'));
-  if (!reducedMotion && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const vid = entry.target;
-          const btn = vid.parentElement?.querySelector('[data-reel-toggle]');
-          if (vid.dataset.userPaused === '1') return;
-          if (entry.isIntersecting) {
-            vid.play().catch(() => {});
-            if (btn) btn.textContent = 'Pause';
-          } else {
-            vid.pause();
-            if (btn) btn.textContent = 'Play';
-          }
-        });
-      },
-      { threshold: 0.35 }
-    );
-    videos.forEach((v) => io.observe(v));
-  } else {
-    videos.forEach((v) => {
-      const btn = v.parentElement?.querySelector('[data-reel-toggle]');
-      if (btn) btn.textContent = 'Play';
-    });
-  }
-
-  reelsGrid.querySelectorAll('[data-reel-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const vid = btn.parentElement?.querySelector('video');
-      if (!vid) return;
-      if (vid.paused) {
-        vid.dataset.userPaused = '0';
-        vid.play().catch(() => {});
-        btn.textContent = 'Pause';
-        btn.setAttribute('aria-pressed', 'false');
+  // Smooth FAQ accordion
+  $$('.qa').forEach(function (det) {
+    var sum = $('summary', det), body = $('.qa__a', det);
+    sum.addEventListener('click', function (e) {
+      if (reduced || !window.gsap) return;
+      e.preventDefault();
+      if (det.open) {
+        gsap.to(body, { height: 0, opacity: 0, duration: .5, ease: 'rb', onComplete: function () { det.open = false; body.style.cssText = ''; } });
+        det.classList.remove('is-open');
       } else {
-        vid.dataset.userPaused = '1';
-        vid.pause();
-        btn.textContent = 'Play';
-        btn.setAttribute('aria-pressed', 'true');
+        det.open = true;
+        det.classList.add('is-open');
+        gsap.fromTo(body, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: .6, ease: 'rb', clearProps: 'height,opacity' });
       }
     });
   });
-}
 
-// ==========================================================================
-// 4. Styling Note Live Card Preview
-// ==========================================================================
-const noteInput = document.getElementById('styling-note-input');
-const notePreview = document.getElementById('note-preview-text');
-const noteCount = document.getElementById('note-char-count');
-const defaultNotePreview = '“Please check availability in Size M and share closest shoulder measurements.”';
-
-noteInput?.addEventListener('input', () => {
-  stylingNoteText = noteInput.value.trim();
-  if (noteCount) noteCount.textContent = `${noteInput.value.length} / 220`;
-  if (notePreview) {
-    notePreview.textContent = stylingNoteText ? `“${stylingNoteText}”` : defaultNotePreview;
-  }
-});
-
-// ==========================================================================
-// 5. Three.js 3D Atelier Stage & Live Customizer Controls
-// ==========================================================================
-const canvas = document.getElementById('atelier-canvas');
-const customSlotEl = document.getElementById('custom-stage-slot');
-
-const atelier = createAtelierScene({
-  canvas,
-  onReady: () => {
-    dismissPreloader();
-  },
-});
-atelier.state.customSlotEl = customSlotEl;
-
-// Customizer interactive controls
-function updateCustomSummary() {
-  const el = document.getElementById('custom-summary-line');
-  if (el) {
-    el.textContent = `${customState.colorName} · ${customState.silhouetteLabel} · ${customState.bagLabel} · Size ${customState.size}`;
-  }
-}
-
-document.getElementById('ctrl-colors')?.addEventListener('click', (e) => {
-  const btn = e.target.closest('.color-swatch');
-  if (!btn) return;
-  document.querySelectorAll('#ctrl-colors .color-swatch').forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  // Lookbook strips: hover / focus / tap opens one
+  var strips = $$('.strip');
+  function openStrip(s) { strips.forEach(function (x) { x.classList.toggle('is-open', x === s); }); }
+  strips.forEach(function (s) {
+    s.setAttribute('tabindex', '0');
+    s.addEventListener('mouseenter', function () { if (innerWidth > 991) openStrip(s); });
+    s.addEventListener('focus', function () { openStrip(s); });
+    s.addEventListener('click', function () { openStrip(s); });
   });
-  customState.colorHex = btn.getAttribute('data-color') || '#69172E';
-  customState.sashHex = btn.getAttribute('data-sash') || '#D89AA9';
-  customState.colorName = btn.getAttribute('data-name') || 'Bordeaux Silk';
-  const valEl = document.getElementById('val-color');
-  if (valEl) valEl.textContent = customState.colorName;
-  atelier.setDressColor(customState.colorHex, customState.sashHex);
-  updateCustomSummary();
-});
 
-document.getElementById('ctrl-silhouettes')?.addEventListener('click', (e) => {
-  const btn = e.target.closest('.choice-pill');
-  if (!btn) return;
-  document.querySelectorAll('#ctrl-silhouettes .choice-pill').forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  // Category band ghost list (italic names inside the pine band)
+  var catRows = $$('.cat');
+  var ghost = $('.cats__ghost');
+  var ghostUl = document.createElement('ul');
+  catRows.forEach(function (row) {
+    var li = document.createElement('li');
+    li.innerHTML = '<div><b>' + $('.cat__name', row).textContent + '</b><small>VIEW PIECES →</small></div>';
+    ghostUl.appendChild(li);
   });
-  customState.silhouette = btn.getAttribute('data-silhouette') || 'cropped';
-  customState.silhouetteLabel = btn.getAttribute('data-label') || 'Cropped Tweed & Midi';
-  const valEl = document.getElementById('val-silhouette');
-  if (valEl) valEl.textContent = customState.silhouetteLabel;
-  atelier.setSilhouette(customState.silhouette);
-  updateCustomSummary();
-});
-
-document.getElementById('ctrl-bags')?.addEventListener('click', (e) => {
-  const btn = e.target.closest('.choice-pill');
-  if (!btn) return;
-  document.querySelectorAll('#ctrl-bags .choice-pill').forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  ghost.appendChild(ghostUl);
+  var imgsL = $('.cats__imgs--l'), imgsR = $('.cats__imgs--r');
+  catRows.forEach(function (row) {
+    [['l', imgsL], ['r', imgsR]].forEach(function (pair) {
+      var f = document.createElement('figure');
+      f.innerHTML = '<img src="' + row.getAttribute('data-' + pair[0]) + '" alt="" loading="lazy" />';
+      pair[1].appendChild(f);
+    });
   });
-  customState.bag = btn.getAttribute('data-bag') || 'mini';
-  customState.bagLabel = btn.getAttribute('data-label') || 'Structured Mini Bag';
-  const valEl = document.getElementById('val-bag');
-  if (valEl) valEl.textContent = customState.bagLabel;
-  atelier.setBag(customState.bag);
-  updateCustomSummary();
-});
 
-document.getElementById('ctrl-sizes')?.addEventListener('click', (e) => {
-  const btn = e.target.closest('.size-pill');
-  if (!btn) return;
-  document.querySelectorAll('#ctrl-sizes .size-pill').forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  customState.size = btn.getAttribute('data-size') || 'M';
-  const valEl = document.getElementById('val-size');
-  if (valEl) valEl.textContent = customState.size;
-  const traySize = document.getElementById('tray-size');
-  if (traySize) traySize.value = customState.size;
-  updateCustomSummary();
-});
-
-document.getElementById('add-custom-btn')?.addEventListener('click', () => {
-  const id = `custom-${customState.colorName}-${customState.silhouette}-${customState.bag}-${customState.size}`;
-  const title = `Custom 3D Look (${customState.colorName})`;
-  const meta = `${customState.silhouetteLabel} · ${customState.bagLabel} · Size ${customState.size}`;
-  if (!bag.some((b) => b.id === id)) {
-    bag.push({ id, title, meta });
-    updateBagUI();
-    showToast('Added Custom 3D Look to enquiry');
-  } else {
-    showToast('Custom Look already in your enquiry');
-  }
-  openTray();
-});
-
-// Pointer drag rotation inside Customizer preview frame (1:1 tracking with capture)
-if (customSlotEl) {
-  let dragging = false;
-  let lastX = 0;
-  customSlotEl.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    lastX = e.clientX;
-    customSlotEl.setPointerCapture(e.pointerId);
-  });
-  customSlotEl.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    atelier.state.dragTargetYaw += dx * 0.011;
-  });
-  const endDrag = () => {
-    dragging = false;
-  };
-  customSlotEl.addEventListener('pointerup', endDrag);
-  customSlotEl.addEventListener('pointercancel', endDrag);
-}
-
-// ==========================================================================
-// 6. Story HUD (Cached Badge Metrics, Clamped Orbit Badges, Beat 3 Leader)
-// ==========================================================================
-const storyHud = document.getElementById('story-hud');
-const hudReveal = document.querySelector('[data-hud="reveal"]');
-const hudPlate = document.querySelector('[data-hud="plate"]');
-const hudBox = document.querySelector('[data-hud="box"]');
-const orbitEls = Array.from(document.querySelectorAll('.orbit-badge'));
-
-const leaderHalo = document.getElementById('leader-halo');
-const leaderDash = document.getElementById('leader-dash');
-const leaderDotRing = document.getElementById('leader-dot-ring');
-const leaderDot = document.getElementById('leader-dot');
-const plateChip = document.getElementById('plate-chip');
-const plateChipNum = document.getElementById('plate-chip-num');
-const plateChipLabel = document.getElementById('plate-chip-label');
-const plateStep = document.getElementById('plate-step');
-const plateTitle = document.getElementById('plate-title');
-const plateCopy = document.getElementById('plate-copy');
-const plateDots = Array.from(document.querySelectorAll('#plate-dots span'));
-
-// Cache real element widths to avoid per-frame DOM reads and prevent slicing/clipping
-let cachedOrbitSizes = [];
-let cachedChipSize = { w: 170, h: 36 };
-let lastPlateIdx = -1;
-
-function measureHudMetrics() {
-  cachedOrbitSizes = orbitEls.map((el) => ({
-    w: el.offsetWidth || 132,
-    h: el.offsetHeight || 34,
-  }));
-  if (plateChip) {
-    cachedChipSize = {
-      w: plateChip.offsetWidth || 170,
-      h: plateChip.offsetHeight || 36,
-    };
-  }
-}
-
-measureHudMetrics();
-window.addEventListener('resize', measureHudMetrics, { passive: true });
-document.fonts?.ready?.then(measureHudMetrics);
-
-const storyRailFill = document.getElementById('story-rail-fill');
-const storyRailLabel = document.getElementById('story-rail-label');
-
-function updateStoryHud({ storyP, isMobile }) {
-  if (reducedMotion || !storyHud) return;
-
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  // Strictly hide Story HUD when outside #story or whenever Customizer is active (ZERO stale HUD leakage!)
-  const hudVisible = atelier.state.storyActive && storyP > 0.005 && storyP < 0.96 && !atelier.state.customActive;
-  storyHud.classList.toggle('is-visible', hudVisible);
-  storyHud.style.opacity = hudVisible ? '1' : '0';
-  if (!hudVisible) {
-    if (hudReveal) hudReveal.style.opacity = '0';
-    if (hudPlate) hudPlate.style.opacity = '0';
-    if (hudBox) hudBox.style.opacity = '0';
+  /* ------------------------------------------------------------------
+     Motion off / no GSAP → final states and exit
+     ------------------------------------------------------------------ */
+  if (reduced || !window.gsap || !window.ScrollTrigger) {
+    d.classList.add('loaded');
+    $$('.vart').forEach(function (v) { var i = $('img', v); if (i) i.classList.add('is-active'); });
+    setCat(0);
     return;
   }
 
-  // Update desktop vertical story progress rail so user clearly traces the scroll path
-  if (storyRailFill) {
-    storyRailFill.style.transform = `scaleY(${clamp(storyP, 0, 1).toFixed(3)})`;
-  }
-  if (storyRailLabel) {
-    const chapter = storyP < 0.22 ? '01 · Unveil' : storyP < 0.68 ? '02 · Craft' : '03 · Keepsake';
-    if (storyRailLabel.textContent !== chapter) storyRailLabel.textContent = chapter;
-  }
-
-  // Beat 2: The Fitting / Reveal (0.00..0.22)
-  const revealOp = smoothstep(0.01, 0.05, storyP) * (1 - smoothstep(0.18, 0.225, storyP));
-  if (hudReveal) {
-    hudReveal.style.opacity = revealOp.toFixed(3);
-  }
-
-  if (revealOp > 0.01) {
-    // 4 perimeter orbit slots strictly tucked into outer corners clear of dress silhouette
-    const padX = isMobile ? 14 : 52;
-    const topSafe = isMobile ? 174 : 182;
-    const botSafe = isMobile ? vh - 96 : vh - 76;
-    const driftY = (storyP - 0.1) * (isMobile ? 22 : 32);
-    const slots = [
-      { x: padX, y: topSafe + 18 + driftY },
-      { x: vw - padX, y: topSafe + 18 - driftY, right: true },
-      { x: padX, y: botSafe - 46 - driftY },
-      { x: vw - padX, y: botSafe - 46 + driftY, right: true },
-    ];
-
-    for (let i = 0; i < orbitEls.length; i++) {
-      const el = orbitEls[i];
-      const sz = cachedOrbitSizes[i] || { w: 130, h: 34 };
-      const sl = slots[i];
-      const rawX = sl.right ? sl.x - sz.w : sl.x;
-      const x = clamp(rawX, padX, vw - sz.w - padX);
-      const y = clamp(sl.y, topSafe, botSafe - sz.h);
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    }
-  }
-
-  // Beat 3: The Atelier Plate (0.22..0.68) — 6 Equalized Craft Plates
-  const plateOp = smoothstep(0.22, 0.26, storyP) * (1 - smoothstep(0.65, 0.695, storyP));
-  if (hudPlate) {
-    hudPlate.style.opacity = plateOp.toFixed(3);
-  }
-
-  if (plateOp > 0.01) {
-    const pExplode = clamp((storyP - 0.22) / (0.68 - 0.22), 0, 1);
-    const stepT = clamp((pExplode - 0.04) / 0.91, 0, 0.999);
-    const idx = Math.floor(stepT * CRAFT_PLATES.length);
-
-    if (idx !== lastPlateIdx) {
-      lastPlateIdx = idx;
-      const plate = CRAFT_PLATES[idx];
-      if (plateChipNum) plateChipNum.textContent = plate.num;
-      if (plateChipLabel) plateChipLabel.textContent = plate.label;
-      if (plateStep) plateStep.textContent = `${plate.num} / 06`;
-      if (plateTitle) plateTitle.textContent = plate.title;
-      if (plateCopy) plateCopy.textContent = plate.copy;
-      plateDots.forEach((d, di) => d.classList.toggle('is-active', di === idx));
-      if (plateChip) {
-        cachedChipSize.w = plateChip.offsetWidth || cachedChipSize.w;
-        cachedChipSize.h = plateChip.offsetHeight || cachedChipSize.h;
-      }
-    }
-
-    // Project active 3D mesh anchor to screen & place active chip cleanly in outer margin (never covering bodice!)
-    const anchor = atelier.getPlateScreenAnchor(idx);
-    const ax = clamp(anchor.x, 24, vw - 24);
-    const ay = clamp(anchor.y, 92, vh - 210);
-
-    // Deterministic outer margin placement per plate:
-    // On mobile, anchor cleanly in open upper studio headroom above mannequin shoulders (ZERO overlap on bow/bag/sash!)
-    const placeRight = idx === 0 || idx === 1 || idx === 3;
-    let chipX;
-    let chipY;
-    if (isMobile) {
-      chipX = placeRight ? vw - cachedChipSize.w - 14 : 14;
-      chipY = 82;
-    } else {
-      chipX = placeRight
-        ? clamp(Math.max(vw * 0.64, ax + 96), vw * 0.58, vw - cachedChipSize.w - 64)
-        : clamp(Math.min(vw * 0.36 - cachedChipSize.w, ax - 96 - cachedChipSize.w), 48, vw * 0.42 - cachedChipSize.w);
-      chipY = clamp(ay - 28, 96, vh - 220);
-    }
-
-    if (plateChip) {
-      plateChip.style.transform = `translate3d(${chipX.toFixed(1)}px, ${chipY.toFixed(1)}px, 0)`;
-    }
-
-    const lineStartX = isMobile
-      ? chipX + cachedChipSize.w * 0.5
-      : chipX + (chipX + cachedChipSize.w * 0.5 < ax ? cachedChipSize.w : 0);
-    const lineStartY = isMobile ? chipY + cachedChipSize.h : chipY + cachedChipSize.h * 0.5;
-
-    if (leaderHalo && leaderDash && leaderDotRing && leaderDot) {
-      leaderHalo.setAttribute('x1', lineStartX.toFixed(1));
-      leaderHalo.setAttribute('y1', lineStartY.toFixed(1));
-      leaderHalo.setAttribute('x2', ax.toFixed(1));
-      leaderHalo.setAttribute('y2', ay.toFixed(1));
-
-      leaderDash.setAttribute('x1', lineStartX.toFixed(1));
-      leaderDash.setAttribute('y1', lineStartY.toFixed(1));
-      leaderDash.setAttribute('x2', ax.toFixed(1));
-      leaderDash.setAttribute('y2', ay.toFixed(1));
-
-      leaderDotRing.setAttribute('cx', ax.toFixed(1));
-      leaderDotRing.setAttribute('cy', ay.toFixed(1));
-      leaderDot.setAttribute('cx', ax.toFixed(1));
-      leaderDot.setAttribute('cy', ay.toFixed(1));
-    }
-  }
-
-  // Beat 4: Packed for You (0.68..0.95)
-  const boxOp = smoothstep(0.69, 0.74, storyP) * (1 - smoothstep(0.90, 0.955, storyP));
-  if (hudBox) {
-    hudBox.style.opacity = boxOp.toFixed(3);
-  }
-}
-
-atelier.setOnFrame(updateStoryHud);
-
-// ==========================================================================
-// 7. GSAP ScrollTrigger Choreography & Desktop-Only Lenis
-// ==========================================================================
-function initScrollChoreography() {
-  const gsap = window.gsap;
-  const ScrollTrigger = window.ScrollTrigger;
-  const MotionPathPlugin = window.MotionPathPlugin;
-
-  if (!gsap || !ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+  gsap.registerPlugin(ScrollTrigger, CustomEase);
+  CustomEase.create('rb', '.22,.85,.3,1');
   ScrollTrigger.config({ ignoreMobileResize: true });
 
-  // Desktop-only Lenis smooth wheel (strictly disabled on touch/mobile & reduced motion!)
-  if (!isTouch && !reducedMotion && typeof window.Lenis === 'function') {
-    lenisInstance = new window.Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      smoothTouch: false,
-    });
-    lenisInstance.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
-      lenisInstance.raf(time * 1000);
-    });
+  // Lenis smooth scroll wired to ScrollTrigger
+  var lenis = null;
+  if (window.Lenis) {
+    lenis = new Lenis({ lerp: 0.085, smoothWheel: true, syncTouch: false, wheelMultiplier: 1 });
+    window.__lenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
+    lenis.stop();
+  }
+  // Anchor links through Lenis
+  $$('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href');
+      var t = id === '#top' ? 0 : $(id);
+      if (t === null) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(t, { duration: 1.6, easing: function (x) { return 1 - Math.pow(1 - x, 4); } });
+      else window.scrollTo(0, t === 0 ? 0 : t.offsetTop);
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     Split helpers
+     ------------------------------------------------------------------ */
+  function splitWords(el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + '</span>'; }).join(' ');
+    return $$('.w', el);
+  }
+  function splitLines(el) {
+    // tokens preserving <em>
+    var tokens = [];
+    el.childNodes.forEach(function (n) {
+      var it = n.nodeType === 1 && n.tagName === 'EM';
+      (n.textContent || '').split(/\s+/).forEach(function (w) { if (w) tokens.push({ w: w, it: it }); });
+    });
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.innerHTML = tokens.map(function (t) { return '<span class="wd" aria-hidden="true">' + (t.it ? '<em>' + t.w + '</em>' : t.w) + '</span>'; }).join(' ');
+    var lines = [], last = null;
+    $$('.wd', el).forEach(function (s) {
+      var top = s.offsetTop;
+      if (last === null || Math.abs(top - last) > 4) { lines.push([]); last = top; }
+      lines[lines.length - 1].push(s.outerHTML);
+    });
+    el.innerHTML = lines.map(function (l) { return '<span class="ln" aria-hidden="true"><span>' + l.join(' ') + '</span></span>'; }).join('');
+    return $$('.ln > span', el);
+  }
+  $$('.fl').forEach(function (f) { f.innerHTML = '<span>' + f.textContent + '</span>'; });
+
+  /* ------------------------------------------------------------------
+     LOADER → HERO INTRO
+     ------------------------------------------------------------------ */
+  var cards = $$('.lcard');
+  var pops = $$('.pop');
+  gsap.set('.hw > span', { yPercent: 105 });
+  gsap.set(cards, { zIndex: function (i) { return 10 - i; } });
+
+  function heroIntro() {
+    return gsap.timeline({ defaults: { ease: 'rb' } })
+      .to('.hw > span', { yPercent: 0, duration: 1.25, stagger: .065 }, 0)
+      .fromTo('.hero .eyebrow', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1 }, .35)
+      .fromTo('.nav__row', { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 1 }, .4)
+      .fromTo('.dock', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1 }, .55)
+      .fromTo('.hero__pattern', { scale: 1.08, opacity: 0 }, { scale: 1, opacity: .16, duration: 1.8 }, 0);
   }
 
-  const heroBackdrop = document.getElementById('hero-backdrop');
-  const heroCopy = document.getElementById('hero-copy');
-  const heroActions = document.getElementById('hero-actions');
-  const heroCue = document.getElementById('hero-scroll-cue');
-
-  // Beat 1: Hero scroll fade (copy fades cleanly over first 30% so buttons never cross 3D sculpture)
-  ScrollTrigger.create({
-    trigger: '#hero',
-    start: 'top top',
-    end: 'bottom top',
-    scrub: true,
-    onUpdate: (self) => {
-      const p = self.progress;
-      atelier.state.heroProgress = p;
-
-      // Crossfade Hero complementary studio backdrop into warm porcelain ground
-      if (heroBackdrop) {
-        const bgOp = 1 - smoothstep(0.24, 0.95, p);
-        heroBackdrop.style.opacity = bgOp.toFixed(3);
-      }
-
-      // Reveal sticky mobile bar & frosted header strictly AFTER scrolling past Hero
-      document.body.classList.toggle('past-hero', p > 0.62);
-
-      if (!reducedMotion) {
-        // Fast clean dissolve over first 18% of Hero so buttons NEVER pass over 3D pedestal
-        const fade = 1 - smoothstep(0.0, 0.16, p);
-        const shift = p * -10;
-        if (heroCopy) {
-          heroCopy.style.opacity = fade.toFixed(3);
-          heroCopy.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
-        }
-        if (heroActions) {
-          heroActions.style.opacity = fade.toFixed(3);
-          heroActions.style.transform = `translate3d(0, ${(shift * 0.4).toFixed(1)}px, 0)`;
-          heroActions.style.pointerEvents = fade > 0.15 ? 'auto' : 'none';
-        }
-        if (heroCue) {
-          heroCue.style.opacity = (1 - smoothstep(0.0, 0.12, p)).toFixed(3);
-        }
-      }
-    },
-  });
-
-  if (!reducedMotion) {
-    // Beats 2–4: Unified Zero-Gap Sticky Story Runway
-    ScrollTrigger.create({
-      trigger: '#story',
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: (self) => {
-        atelier.state.storyProgress = self.progress;
-        atelier.state.storyActive = self.isActive;
-      },
-      onLeave: () => {
-        atelier.state.storyProgress = 1;
-        atelier.state.storyActive = false;
-      },
-      onLeaveBack: () => {
-        atelier.state.storyProgress = 0;
-        atelier.state.storyActive = false;
-      },
-    });
-
-    // Section 5: Word-by-word scrubbed editorial manifesto
-    const statementEl = document.querySelector('[data-scrub-words]');
-    if (statementEl) {
-      const words = statementEl.textContent.trim().split(/\s+/);
-      statementEl.innerHTML = words.map((w) => `<span class="scrub-word">${escapeHtml(w)}</span>`).join(' ');
-      const wordSpans = Array.from(statementEl.querySelectorAll('.scrub-word'));
-      ScrollTrigger.create({
-        trigger: '#statement',
-        start: 'top 76%',
-        end: 'bottom 58%',
-        scrub: true,
-        onUpdate: (self) => {
-          const litCount = Math.round(self.progress * wordSpans.length);
-          for (let i = 0; i < wordSpans.length; i++) {
-            wordSpans[i].classList.toggle('is-lit', i < litCount);
-          }
-        },
-      });
-    }
-
-    // Section 6: Desktop-only Pinned Horizontal Signature Gallery (> 980px)
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 981px)', () => {
-      const wrap = document.getElementById('lookbook-rail-wrap');
-      const track = document.getElementById('lookbook-rail');
-      if (!wrap || !track) return;
-      const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
-      const tween = gsap.to(track, {
-        x: () => -getDist(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: wrap,
-          start: 'top 84px',
-          end: () => `+=${Math.round(getDist() * 0.85)}`,
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-        },
-      });
-      return () => tween.kill();
-    });
-
-    // Section 11: 3-Step How to Order MotionPath pearl bead
-    const pearl = document.getElementById('order-pearl');
-    const motionPath = document.getElementById('order-motion-path');
-    if (pearl && motionPath && window.innerWidth > 820) {
-      gsap.to(pearl, {
-        motionPath: {
-          path: motionPath,
-          align: motionPath,
-          alignOrigin: [0.5, 0.5],
-        },
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#how-to-order',
-          start: 'top 72%',
-          end: 'bottom 52%',
-          scrub: 0.7,
-        },
-      });
-    }
+  function runLoader() {
+    var tl = gsap.timeline({ defaults: { ease: 'rb' } });
+    tl.fromTo('.loader__mark', { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: .85, duration: .8 }, 0)
+      .fromTo(cards[0], { opacity: 0, scale: .5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .75 }, .2)
+      .fromTo(cards.slice(1), { opacity: 0, y: 0 }, { opacity: 1, y: function (i) { return -(i + 1) * 7; }, x: function (i) { return (i + 1) * 1.5; }, duration: .5, stagger: .07 }, .55)
+      .to(cards, { x: function () { return innerWidth * .46; }, y: function () { return innerHeight * .8; }, rotation: function (i) { return 14 + i * 4; }, duration: .8, stagger: .11, ease: 'power2.in' }, '+=.3')
+      .to('.loader__mark', { opacity: 0, duration: .35 }, '<.25')
+      .to('.loader__bg', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=.45')
+      .add(heroIntro(), '-=.55')
+      .add(function () {
+        d.classList.add('loaded');
+        if (lenis) lenis.start();
+        startPops();
+        ScrollTrigger.refresh();
+      }, '-=.9');
   }
 
-  // Section 7: Live 3D Customizer exact 0px handoff to #occasions right at 64px header bottom edge
+  var ready = [document.fonts ? document.fonts.ready : Promise.resolve()];
+  cards.forEach(function (c) { var im = $('img', c); if (im && im.decode) ready.push(im.decode().catch(function () {})); });
+  Promise.race([Promise.all(ready), new Promise(function (r) { setTimeout(r, 2200); })]).then(runLoader);
+
+  /* ------------------------------------------------------------------
+     HERO: product pops cycle + scroll parallax
+     ------------------------------------------------------------------ */
+  var popSets = [
+    ['p-10', 'p-30', 'p-06', 'p-24', 'p-03'],
+    ['p-09', 'p-38', 'p-07', 'p-17', 'p-29'],
+    ['p-02', 'p-28', 'p-23', 'p-26', 'p-31'],
+    ['p-21', 'p-32', 'p-05', 'p-20', 'p-11']
+  ];
+  popSets.forEach(function (set) { set.forEach(function (n) { var i = new Image(); i.src = 'assets/products/' + n + '.webp'; }); });
+  var popIndex = 0, popTl = null, heroVisible = true;
+  function startPops() {
+    if (popTl) return;
+    var loop = function () {
+      var set = popSets[popIndex % popSets.length];
+      pops.forEach(function (p, i) { p.src = 'assets/products/' + set[i] + '.webp'; });
+      popIndex++;
+      popTl = gsap.timeline({ onComplete: function () { popTl = null; if (heroVisible) loop(); } })
+        .fromTo(pops, { scale: 0, rotation: function () { return gsap.utils.random(-16, 16); }, y: 40 },
+          { scale: 1, rotation: function () { return gsap.utils.random(-5, 5); }, y: 0, duration: 1, ease: 'back.out(1.6)', stagger: { each: .16, from: 'center' } })
+        .to(pops, { y: -8, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: 1, stagger: .1 }, '>-.2')
+        .to(pops, { scale: 0, rotation: function () { return gsap.utils.random(-12, 12); }, duration: .55, ease: 'power3.in', stagger: { each: .07, from: 'edges' } }, '+=.4');
+    };
+    loop();
+  }
   ScrollTrigger.create({
-    trigger: '#custom',
-    start: 'top 76%',
-    end: 'bottom 64px',
-    onToggle: (self) => {
-      atelier.state.customActive = self.isActive;
-      if (self.isActive && storyHud) {
-        storyHud.classList.remove('is-visible');
-        storyHud.style.opacity = '0';
+    trigger: '.hero', start: 'top top', end: 'bottom top',
+    onLeave: function () { heroVisible = false; },
+    onEnterBack: function () { heroVisible = true; if (!popTl && d.classList.contains('loaded')) startPops(); }
+  });
+  gsap.to('.hero__word', { yPercent: -22, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero__pops', { y: function () { return innerHeight * .22; }, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero__pattern', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero .eyebrow', { opacity: 0, y: -30, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '40% top', scrub: true } });
+
+  /* ------------------------------------------------------------------
+     ETHOS: card rises + scales, words sharpen, photos drift
+     ------------------------------------------------------------------ */
+  gsap.fromTo('.ethos__card', { scale: .9, borderRadius: '2rem' }, {
+    scale: 1, borderRadius: '1rem', ease: 'none',
+    scrollTrigger: { trigger: '.ethos', start: 'top bottom', end: 'top top', scrub: true }
+  });
+  var ethosWords = splitWords($('.ethos__title'));
+  gsap.timeline({ scrollTrigger: { trigger: '.ethos', start: 'top 35%', end: 'bottom bottom', scrub: .6 } })
+    .fromTo(ethosWords, { opacity: .12, filter: 'blur(7px)' }, { opacity: 1, filter: 'blur(0px)', stagger: .12, ease: 'none', duration: .6 })
+    .to({}, { duration: .5 });
+  gsap.fromTo('.ethos .eyebrow', { opacity: 0, y: 16 }, { opacity: 1, y: 0, ease: 'rb', duration: 1, scrollTrigger: { trigger: '.ethos', start: 'top 45%' } });
+  $$('.ethos__img').forEach(function (f, i) {
+    var dir = [1, -1, -1, 1][i];
+    gsap.fromTo(f, { y: 140 * dir, rotation: dir * 3 }, {
+      y: -120 * dir, rotation: -dir * 2, ease: 'none',
+      scrollTrigger: { trigger: '.ethos', start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+    gsap.fromTo($('img', f), { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.ethos', start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  /* ------------------------------------------------------------------
+     VALUES: sticky wheel, active word, corner art swaps
+     ------------------------------------------------------------------ */
+  var vItems = $$('.values__item'), vDesc = $$('.values__desc p'), vArt = $$('.vart');
+  var vActive = -1;
+  function setValue(i) {
+    if (i === vActive) return;
+    vActive = i;
+    vItems.forEach(function (el, k) { el.classList.toggle('is-active', k === i); });
+    vDesc.forEach(function (el, k) { el.classList.toggle('is-active', k === i); });
+    vArt.forEach(function (box) { $$('img', box).forEach(function (im, k) { im.classList.toggle('is-active', k === i); }); });
+  }
+  setValue(0);
+  var n = vItems.length;
+  gsap.fromTo('.values__list', { y: function () { return vItems[0].offsetHeight * (n - 1) / 2; } }, {
+    y: function () { return -vItems[0].offsetHeight * (n - 1) / 2; }, ease: 'none',
+    scrollTrigger: {
+      trigger: '.values', start: 'top top', end: 'bottom bottom', scrub: .8, invalidateOnRefresh: true,
+      onUpdate: function (self) { setValue(Math.round(self.progress * (n - 1))); }
+    }
+  });
+  gsap.fromTo('.values__stage > .label, .values__desc', { opacity: 0 }, { opacity: 1, duration: 1, ease: 'rb', scrollTrigger: { trigger: '.values', start: 'top 60%' } });
+  vArt.forEach(function (box, i) {
+    gsap.to(box, { y: (i % 2 ? -1 : 1) * 50, ease: 'none', scrollTrigger: { trigger: '.values', start: 'top top', end: 'bottom bottom', scrub: true } });
+  });
+
+  /* ------------------------------------------------------------------
+     GIANT MARQUEE (scroll-linked)
+     ------------------------------------------------------------------ */
+  gsap.fromTo('.bigmarq__track', { xPercent: 2 }, { xPercent: -24, ease: 'none', scrollTrigger: { trigger: '.bigmarq', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  /* ------------------------------------------------------------------
+     Desktop vs mobile choreography
+     ------------------------------------------------------------------ */
+  var mm = gsap.matchMedia();
+  var edits = $$('.edit');
+
+  mm.add('(min-width: 992px)', function () {
+    // Stacked edit cards: each one settles back as the next slides over it
+    edits.forEach(function (card, i) {
+      var next = edits[i + 1];
+      if (next) {
+        gsap.to(card, { scale: .92, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } });
+        gsap.to(card.children, { opacity: .35, ease: 'none', scrollTrigger: { trigger: next, start: 'top 60%', end: 'top top', scrub: true } });
       }
-    },
-    onUpdate: (self) => {
-      atelier.state.customProgress = self.progress;
-    },
+      var tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 85%', end: 'top 5%', scrub: .6 } });
+      tl.fromTo($('.edit__a', card), { xPercent: -18, opacity: 0, filter: 'blur(8px)' }, { xPercent: 0, opacity: 1, filter: 'blur(0px)', ease: 'none' }, 0)
+        .fromTo($('.edit__b', card), { xPercent: 18, opacity: 0, filter: 'blur(8px)' }, { xPercent: 0, opacity: 1, filter: 'blur(0px)', ease: 'none' }, 0)
+        .fromTo($('.edit__cut', card), { yPercent: 35, scale: .9 }, { yPercent: 0, scale: 1, ease: 'none' }, .1)
+        .fromTo([$('.edit__tags', card), $('.edit__body', card), $('.edit__quote', card)], { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: .1, ease: 'none' }, .3);
+    });
+
+    // Category band: ghost list tracks the real list; images swap per row
+    var list = $('.cats__list'), band = $('.cats__band');
+    var bandTick = function () {
+      var lr = list.getBoundingClientRect(), br = band.getBoundingClientRect();
+      ghostUl.style.transform = 'translate3d(0,' + (lr.top - br.top) + 'px,0)';
+      var rowH = br.height || 1;
+      var idx = Math.max(0, Math.min(catRows.length - 1, Math.floor((br.top + rowH / 2 - lr.top) / rowH)));
+      setCat(idx);
+    };
+    var bandST = ScrollTrigger.create({
+      trigger: '.cats__wrap', start: 'top bottom', end: 'bottom top',
+      onToggle: function (self) { if (self.isActive) gsap.ticker.add(bandTick); else gsap.ticker.remove(bandTick); }
+    });
+    bandTick();
+
+    // Deck: stack → spread in an arc → flip to reveal pieces
+    var dcards = $$('.dcard');
+    var mid = (dcards.length - 1) / 2;
+    gsap.set(dcards, { x: function (i) { return i * 2; }, y: function (i) { return -i * 2.5; }, rotation: function (i) { return (i - mid) * 1.2; }, zIndex: function (i) { return 10 - i; } });
+    var spreadX = function () { return $('.deck__cards').offsetWidth * 1.16; };
+    gsap.timeline({ scrollTrigger: { trigger: '.deck', start: 'top top', end: 'bottom bottom', scrub: .8, invalidateOnRefresh: true } })
+      .fromTo('.deck__t--1', { y: 40, opacity: .2 }, { y: 0, opacity: 1, ease: 'none', duration: .2 }, 0)
+      .fromTo('.deck__t--2', { y: -40, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', duration: .25 }, .05)
+      .to(dcards, { x: function (i) { return (i - mid) * spreadX(); }, y: function (i) { return Math.abs(i - mid) * 18; }, rotation: function (i) { return (i - mid) * 5; }, ease: 'power2.inOut', duration: .45, stagger: .02 }, .2)
+      .to($$('.dcard__in'), { rotationY: 180, ease: 'power2.inOut', duration: .3, stagger: .05 }, .62)
+      .to({}, { duration: .1 });
+
+    // Notes parallax + giant type drift
+    $$('.note').forEach(function (note) {
+      var s = parseFloat(note.getAttribute('data-speed')) || 1;
+      gsap.fromTo(note, { y: (s - 1) * 900 }, { y: -(s - 1) * 900, ease: 'none', scrollTrigger: { trigger: '.notes', start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+    var gSpans = $$('.notes__giant span');
+    gsap.fromTo(gSpans[0], { xPercent: -14 }, { xPercent: 10, ease: 'none', scrollTrigger: { trigger: '.notes', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(gSpans[2], { xPercent: 14 }, { xPercent: -10, ease: 'none', scrollTrigger: { trigger: '.notes', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+    // THE RAIL: sticky stage, track travels horizontally with lead/tail holds
+    var rail = $('.rail'), track = $('.rail__track'), railImgs = $$('.piece__img img');
+    var LEAD = .18, TAIL = .22;
+    var dist = function () { return Math.max(0, track.scrollWidth - railVp.clientWidth); };
+    var sizeRail = function () { rail.style.height = (innerHeight + dist() * 1.25 + innerHeight * (LEAD + TAIL)) + 'px'; };
+    sizeRail();
+    ScrollTrigger.addEventListener('refreshInit', sizeRail);
+    var total = 1 + LEAD + TAIL;
+    var railTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: rail, start: 'top top', end: 'bottom bottom', scrub: .9, invalidateOnRefresh: true,
+        onUpdate: function (self) {
+          var p = gsap.utils.clamp(0, 1, (self.progress * total - LEAD));
+          railSet(p);
+          var vw = innerWidth;
+          railImgs.forEach(function (im) {
+            var r = im.parentNode.getBoundingClientRect();
+            var c = (r.left + r.width / 2) / vw - .5;
+            im.style.translate = (c * -26).toFixed(1) + 'px 0';
+          });
+        }
+      }
+    });
+    railTl.to({}, { duration: LEAD })
+      .to(track, { x: function () { return -dist(); }, ease: 'none', duration: 1 })
+      .to({}, { duration: TAIL });
+    gsap.fromTo('.piece', { y: 90, opacity: 0, rotation: 2 }, { y: 0, opacity: 1, rotation: 0, duration: 1.1, stagger: .05, ease: 'rb', scrollTrigger: { trigger: rail, start: 'top 70%' } });
+
+    // Drag the rail (maps horizontal drag to page scroll)
+    var drag = null, moved = false;
+    railVp.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || !lenis) return;
+      drag = { x: e.clientX, s: lenis.scroll }; moved = false;
+      railVp.classList.add('is-drag');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6) moved = true;
+      var ratio = (rail.offsetHeight - innerHeight) / Math.max(1, dist()) / total * 1;
+      lenis.scrollTo(drag.s - dx * ratio * 1.2);
+    });
+    window.addEventListener('pointerup', function () { drag = null; railVp.classList.remove('is-drag'); });
+    railVp.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+    railVp.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    // Reels: middle one rides slower
+    gsap.fromTo('.reel:nth-child(2) .reel__frame', { y: 80 }, { y: -60, ease: 'none', scrollTrigger: { trigger: '.reels', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(['.reel:nth-child(1) .reel__frame', '.reel:nth-child(3) .reel__frame'], { y: -30 }, { y: 40, ease: 'none', scrollTrigger: { trigger: '.reels', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+    return function () {
+      gsap.ticker.remove(bandTick); bandST.kill(); ghostUl.style.transform = '';
+      ScrollTrigger.removeEventListener('refreshInit', sizeRail); rail.style.height = '';
+      railImgs.forEach(function (im) { im.style.translate = ''; });
+    };
   });
 
-  ScrollTrigger.create({
-    trigger: '#occasions',
-    start: 'top 64px',
-    onEnter: () => {
-      atelier.state.customActive = false;
-    },
-    onLeaveBack: () => {
-      atelier.state.customActive = true;
-    },
+  mm.add('(max-width: 991px)', function () {
+    // Phones: cards reveal on enter, no pins
+    edits.forEach(function (card) {
+      gsap.fromTo(card, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'rb', scrollTrigger: { trigger: card, start: 'top 90%' } });
+      gsap.fromTo($('.edit__cut', card), { yPercent: 18, scale: .92 }, { yPercent: 0, scale: 1, duration: 1.2, ease: 'rb', scrollTrigger: { trigger: card, start: 'top 70%' } });
+    });
+    $$('.dcard').forEach(function (c, i) {
+      ScrollTrigger.create({ trigger: c, start: 'top 75%', once: true, onEnter: function () { setTimeout(function () { c.classList.add('is-flip'); }, i * 120); } });
+    });
+    gsap.fromTo('.dcard', { y: 50, opacity: 0, rotation: function (i) { return (i % 3 - 1) * 6; } }, { y: 0, opacity: 1, rotation: 0, duration: 1, stagger: .08, ease: 'rb', scrollTrigger: { trigger: '.deck__cards', start: 'top 85%' } });
+    $$('.note').forEach(function (note) {
+      gsap.fromTo(note, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'rb', scrollTrigger: { trigger: note, start: 'top 92%' } });
+    });
   });
 
-  ScrollTrigger.refresh();
-}
+  /* ------------------------------------------------------------------
+     Tarot fan: cards deal up into the arc
+     ------------------------------------------------------------------ */
+  $$('.tarot').forEach(function (t) {
+    var w = document.createElement('div');
+    w.className = 'tarot-w';
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  });
+  gsap.fromTo('.tarot-w', { y: 220, opacity: 0, rotation: function (i) { return (i - 1.5) * -10; } }, {
+    y: 0, opacity: 1, rotation: 0, duration: 1.2, ease: 'rb', stagger: .09,
+    scrollTrigger: { trigger: '.fan', start: 'top 80%' }
+  });
 
-window.addEventListener('load', () => {
-  initScrollChoreography();
-  updateBagUI();
-});
+  /* ------------------------------------------------------------------
+     Category rows rise in
+     ------------------------------------------------------------------ */
+  catRows.forEach(function (row) {
+    gsap.fromTo([$('.cat__name', row), $('.cat__tags', row), $('.cat__dots', row)], { y: 40, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1, stagger: .06, ease: 'rb', scrollTrigger: { trigger: row, start: 'top 92%' }
+    });
+  });
+  gsap.fromTo('.cats__head', { opacity: 0 }, { opacity: 1, duration: 1, ease: 'rb', scrollTrigger: { trigger: '.cats', start: 'top 85%' } });
+
+  /* ------------------------------------------------------------------
+     FAQ heading + list
+     ------------------------------------------------------------------ */
+  gsap.fromTo('.faq .fl > span', { yPercent: 110, rotation: 3 }, { yPercent: 0, rotation: 0, duration: 1.3, stagger: .1, ease: 'rb', scrollTrigger: { trigger: '.faq', start: 'top 75%' } });
+
+  /* ------------------------------------------------------------------
+     Rail + reels headings, reels rise
+     ------------------------------------------------------------------ */
+  gsap.fromTo('.rail__title, .rail__head .label, .rail__meta', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: .08, ease: 'rb', scrollTrigger: { trigger: '.rail', start: 'top 75%' } });
+  gsap.fromTo('.reels__title', { yPercent: 40, opacity: 0, letterSpacing: '.06em' }, { yPercent: 0, opacity: 1, letterSpacing: '-.02em', duration: 1.4, ease: 'rb', scrollTrigger: { trigger: '.reels', start: 'top 75%' } });
+  gsap.fromTo('.reel', { y: 120, opacity: 0, rotation: function (i) { return (i - 1) * 4; } }, { y: 0, opacity: 1, rotation: 0, duration: 1.3, stagger: .12, ease: 'rb', scrollTrigger: { trigger: '.reels__row', start: 'top 85%' } });
+
+  /* ------------------------------------------------------------------
+     Find the shop: title rises, route draws, stops pop in
+     ------------------------------------------------------------------ */
+  gsap.fromTo('.visit .fl > span', { yPercent: 110 }, { yPercent: 0, duration: 1.3, stagger: .1, ease: 'rb', scrollTrigger: { trigger: '.visit', start: 'top 75%' } });
+  (function () {
+    var svg = $('.route'), path = $('.route__path');
+    var NS = 'http://www.w3.org/2000/svg';
+    var defs = document.createElementNS(NS, 'defs'), mask = document.createElementNS(NS, 'mask'), mp = document.createElementNS(NS, 'path');
+    mask.setAttribute('id', 'route-mask'); mask.setAttribute('maskUnits', 'userSpaceOnUse');
+    mask.setAttribute('x', '-20'); mask.setAttribute('y', '-20'); mask.setAttribute('width', '560'); mask.setAttribute('height', '260');
+    mp.setAttribute('d', path.getAttribute('d')); mp.setAttribute('fill', 'none'); mp.setAttribute('stroke', '#fff'); mp.setAttribute('stroke-width', '8'); mp.setAttribute('pathLength', '1');
+    mp.style.strokeDasharray = '1'; mp.style.strokeDashoffset = '1';
+    mask.appendChild(mp); defs.appendChild(mask); svg.insertBefore(defs, svg.firstChild);
+    path.setAttribute('mask', 'url(#route-mask)');
+    var stops = $$('.route__stop');
+    gsap.set(stops, { opacity: 0, scale: .4, transformOrigin: '50% 50%', transformBox: 'fill-box' });
+    gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 85%', end: 'bottom 45%', scrub: .8 } })
+      .to(stops[0], { opacity: 1, scale: 1, duration: .12 }, 0)
+      .to(mp, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0)
+      .to(stops[1], { opacity: 1, scale: 1, duration: .12 }, .5)
+      .to(stops[2], { opacity: 1, scale: 1, duration: .14 }, .92);
+  })();
+  gsap.fromTo('.visit__list > div, .visit__actions', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: .08, ease: 'rb', scrollTrigger: { trigger: '.visit__right', start: 'top 85%' } });
+  gsap.fromTo('.qa', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: .07, ease: 'rb', scrollTrigger: { trigger: '.faq__list', start: 'top 85%' } });
+
+  /* ------------------------------------------------------------------
+     Looks: title lines, strips rise, book bar
+     ------------------------------------------------------------------ */
+  var looksLines = splitLines($('.looks__title'));
+  gsap.fromTo(looksLines, { yPercent: 105 }, { yPercent: 0, duration: 1.2, stagger: .08, ease: 'rb', scrollTrigger: { trigger: '.looks__title', start: 'top 82%' } });
+  gsap.fromTo('.strip', { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: .06, ease: 'rb', scrollTrigger: { trigger: '.strips', start: 'top 85%' } });
+  gsap.fromTo('.bookbar', { scaleX: .94, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 1.1, ease: 'rb', scrollTrigger: { trigger: '.bookbar', start: 'top 92%' } });
+
+  /* ------------------------------------------------------------------
+     Footer: wordmark letters rise, columns fade
+     ------------------------------------------------------------------ */
+  gsap.fromTo('.foot__mark span', { yPercent: 70, rotation: function (i) { return i % 2 ? 6 : -6; }, opacity: 0 }, {
+    yPercent: 0, rotation: 0, opacity: 1, ease: 'none', stagger: .05,
+    scrollTrigger: { trigger: '.foot__mark', start: 'top bottom', end: 'bottom bottom', scrub: .6 }
+  });
+  gsap.fromTo('.foot__cols > div', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: .08, ease: 'rb', scrollTrigger: { trigger: '.foot', start: 'top 80%' } });
+
+  /* ------------------------------------------------------------------
+     Nav: active link per section (created last, after sticky sections)
+     ------------------------------------------------------------------ */
+  $$('.nav__links a[href^="#"]').forEach(function (a) {
+    var sec = $(a.getAttribute('href'));
+    if (!sec) return;
+    ScrollTrigger.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: function (s) { a.classList.toggle('is-active', s.isActive); } });
+  });
+  // Dock CTA hides over the footer CTA zone so it never covers footer links
+  ScrollTrigger.create({ trigger: '.foot', start: 'top 85%', onToggle: function (s) { gsap.to('.dock', { y: s.isActive ? 120 : 0, duration: .6, ease: 'rb' }); } });
+
+  window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+
+  /* ------------------------------------------------------------------
+     helpers referenced above
+     ------------------------------------------------------------------ */
+  function setCat(i) {
+    if (setCat.cur === i) return;
+    var prev = setCat.cur;
+    setCat.cur = i;
+    [imgsL, imgsR].forEach(function (box) {
+      $$('figure', box).forEach(function (f, k) {
+        f.classList.toggle('is-active', k === i);
+        f.classList.toggle('is-out', prev !== undefined && k === prev && k !== i && k < i);
+      });
+    });
+  }
+})();
