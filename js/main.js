@@ -108,6 +108,7 @@
     railBar.style.transform = 'scaleX(' + Math.max(.02, p).toFixed(4) + ')';
   }
   railVp.addEventListener('scroll', function () {
+    if (innerWidth > 991) return;
     var max = railVp.scrollWidth - railVp.clientWidth;
     if (max > 0) railSet(railVp.scrollLeft / max);
   }, { passive: true });
@@ -136,6 +137,8 @@
   function openStrip(s) { strips.forEach(function (x) { x.classList.toggle('is-open', x === s); }); }
   strips.forEach(function (s) {
     s.setAttribute('tabindex', '0');
+    s.setAttribute('role', 'button');
+    s.setAttribute('aria-label', 'Show look: ' + $('figcaption b', s).textContent);
     s.addEventListener('mouseenter', function () { if (innerWidth > 991) openStrip(s); });
     s.addEventListener('focus', function () { openStrip(s); });
     s.addEventListener('click', function () { openStrip(s); });
@@ -426,7 +429,7 @@
     var dist = function () { return Math.max(0, track.scrollWidth - railVp.clientWidth); };
     var centers = [];
     var sizeRail = function () {
-      rail.style.height = (innerHeight + dist() * .8 + innerHeight * (LEAD + TAIL)) + 'px';
+      rail.style.height = (innerHeight + dist() * .6 + innerHeight * (LEAD + TAIL)) + 'px';
       centers = pieces.map(function (p) { return p.offsetLeft + p.offsetWidth / 2; });
     };
     sizeRail();
@@ -436,7 +439,11 @@
       scrollTrigger: {
         trigger: rail, start: 'top top', end: 'bottom bottom', scrub: .9, invalidateOnRefresh: true,
         onUpdate: function (self) {
-          railSet(gsap.utils.clamp(0, 1, (self.progress * total - LEAD)));
+          var p = gsap.utils.clamp(0, 1, (self.progress * total - LEAD));
+          railBar.style.transform = 'scaleX(' + Math.max(.02, p).toFixed(4) + ')';
+          var mid = -gsap.getProperty(track, 'x') + innerWidth / 2, best = 0, bd = 1e9;
+          for (var k = 0; k < centers.length; k++) { var dd = Math.abs(centers[k] - mid); if (dd < bd) { bd = dd; best = k; } }
+          railCur.textContent = (best < 9 ? '0' : '') + (best + 1);
         }
       }
     });
@@ -560,7 +567,7 @@
     path.setAttribute('mask', 'url(#route-mask)');
     var stops = $$('.route__stop');
     gsap.set(stops, { opacity: 0, scale: .4, transformOrigin: '50% 50%', transformBox: 'fill-box' });
-    gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 85%', end: 'bottom 45%', scrub: .8 } })
+    gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 90%', end: 'top 35%', scrub: .8 } })
       .to(stops[0], { opacity: 1, scale: 1, duration: .12 }, 0)
       .to(mp, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0)
       .to(stops[1], { opacity: 1, scale: 1, duration: .12 }, .5)
@@ -595,8 +602,11 @@
     ScrollTrigger.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: function (s) { a.classList.toggle('is-active', s.isActive); } });
   });
   // Dock hides over the collection cards (their own buttons take over) and the footer
-  var dockHide = { edits: false, foot: false };
-  function syncDock() { gsap.to('.dock', { y: (dockHide.edits || dockHide.foot) ? 140 : 0, duration: .6, ease: 'rb', overwrite: 'auto' }); }
+  var dockHide = {};
+  function syncDock() { var hide = Object.keys(dockHide).some(function (k) { return dockHide[k]; }); gsap.to('.dock', { y: hide ? 140 : 0, duration: .6, ease: 'rb', overwrite: 'auto' }); }
+  [['reels', '.reels__foot', 'top bottom', 'bottom 60%'], ['book', '.bookbar', 'top bottom', 'bottom 70%'], ['notes', '.notes__cards', 'top 60%', 'bottom 80%'], ['visitAct', '.visit__actions', 'top bottom', 'bottom 70%']].forEach(function (z) {
+    ScrollTrigger.create({ trigger: z[1], start: z[2], end: z[3], onToggle: function (s) { dockHide[z[0]] = s.isActive; syncDock(); } });
+  });
   ScrollTrigger.create({ trigger: '.edits__stack', start: 'top 70%', end: 'bottom 40%', onToggle: function (s) { dockHide.edits = s.isActive; syncDock(); } });
   ScrollTrigger.create({ trigger: '.foot', start: 'top 85%', onToggle: function (s) { dockHide.foot = s.isActive; syncDock(); } });
   // Motion pill (desktop) steps away once the hero is left, like the reference's consent pill

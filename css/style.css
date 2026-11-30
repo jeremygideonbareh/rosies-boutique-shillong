@@ -298,9 +298,11 @@ html:not(.js) .pop, html.reduced .pop { transform: none; }
 .edit__cut {
   position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%);
   height: 66%; width: auto; max-width: 44%; object-fit: contain; object-position: bottom;
-  filter: drop-shadow(0 30px 40px rgba(0,0,0,.25));
-  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
-  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,.16));
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
 }
 .edit__body { grid-column: 1; align-self: end; max-width: 21rem; font-size: .92rem; line-height: 1.4; position: relative; z-index: 3; }
 .edit__quote { grid-column: 2; align-self: end; justify-self: end; max-width: 22rem; text-align: right; font-family: var(--serif); font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.2; position: relative; z-index: 3; }
@@ -490,7 +492,7 @@ html:not(.js) .pop, html.reduced .pop { transform: none; }
 .foot__clock { opacity: .6; margin-left: .6rem; }
 .foot__addr { max-width: 22rem; font-size: .9rem; margin-bottom: .8rem; }
 .foot__soc { margin-top: 1.2rem; display: grid; gap: 0; font-size: .85rem; }
-.foot__soc a, .foot__cats a { display: inline-block; padding: .45rem 0; line-height: 1.2; }
+.foot__soc a, .foot__cats a, .foot__pages a, .foot a[href^="tel"], .foot__motion { display: inline-block; padding: .5rem 0; line-height: 1.2; }
 .foot__soc a:hover, .foot a[href^="tel"]:hover { text-decoration: underline; text-underline-offset: 3px; }
 .foot__mark {
   display: flex; justify-content: space-between; margin-top: 6vh;
@@ -532,7 +534,7 @@ html:not(.js) .pop, html.reduced .pop { transform: none; }
 .piece__no { font-family: var(--serif); font-style: italic; font-size: .95rem; }
 .piece__cat { position: absolute; right: 1.2rem; top: 1.1rem; font-size: .56rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
 .piece__img { position: relative; display: block; min-height: 0; overflow: hidden; margin: .5rem -.2rem 0; }
-.piece__img img { position: absolute; inset: 4% 6% 2%; width: 88%; height: 94%; object-fit: contain; object-position: center bottom; transition: transform .8s var(--ease); filter: drop-shadow(0 18px 22px rgba(40,30,30,.18)); }
+.piece__img img { position: absolute; inset: 4% 6% 2%; width: 88%; height: 94%; object-fit: contain; object-position: center bottom; -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, #000 86%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; transition: transform .8s var(--ease); filter: drop-shadow(0 18px 22px rgba(40,30,30,.18)); }
 .piece__name { font-family: var(--serif); font-size: clamp(1.05rem, 1.35vw, 1.35rem); line-height: 1.1; margin-top: .6rem; }
 .piece__size { font-size: .68rem; color: var(--ink-2); margin-top: .25rem; }
 .piece__cta { font-size: .64rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-top: .55rem; display: inline-flex; gap: .35rem; color: var(--wine); }
@@ -606,6 +608,12 @@ html:not(.js) .pop, html.reduced .pop { transform: none; }
 .pill.is-away { opacity: 0; transform: translateY(1rem); pointer-events: none; }
 .menu__motion { display: none; }
 
+
+/* Round 2: cards sit below the fixed nav on desktop */
+@media (min-width: 992px) {
+  .edit { top: 4.4rem; height: calc(100svh - 5.4rem); }
+}
+.strip { outline-offset: -3px; }
 /* ==========================================================================
    JS initial states (only when JS + motion)
    ========================================================================== */
@@ -656,13 +664,16 @@ html.js:not(.reduced):not(.loaded) .dock { opacity: 0; }
   .menu__meta a { display: block; }
   .menu__meta .label { font-size: .6rem; color: var(--ink-2); margin-bottom: .4rem; }
 
-  .hero__pops { height: 15vh; width: 92vw; margin-left: -46vw; }
   .hero .eyebrow { font-size: .66rem; }
   .dock { bottom: .9rem; }
   .pill { display: none; }
   .menu__motion { display: block; grid-column: 1 / -1; }
   .menu__motion .foot__motion { min-height: 44px; }
-  .hero__foot { bottom: 5.6rem; }
+  .hero__foot { position: relative; bottom: auto; margin-top: 2.2rem; }
+  .hero__word { font-size: 22vw; }
+  .hero__pops { height: 21vh; width: 86vw; margin-left: -43vw; }
+  .pop { max-width: 31%; }
+  .pop:nth-child(n+4) { display: none; }
   .hero__line { font-size: .95rem; max-width: 19rem; }
   .nav.nav--dark .nav__logo { color: var(--ink); }
   .dock__cta { bottom: 0; }
